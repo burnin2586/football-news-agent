@@ -1,0 +1,278 @@
+settings:
+  lookback_hours: 48
+  max_items_per_club_for_llm: 60
+  x_api_max_handles_per_run: 15
+  x_api_max_tweets_per_handle: 10
+
+  blocked_keywords:
+    # English gambling / odds / promo / low-value filler
+    - "betting"
+    - "odds"
+    - "bookmaker"
+    - "sportsbook"
+    - "wager"
+    - "parlay"
+    - "accumulator"
+    - "bet365"
+    - "draftkings"
+    - "fanduel"
+    - "betway"
+    - "paddy power"
+    - "sky bet"
+    - "casino"
+    - "free bet"
+    - "promo code"
+    - "bet builder"
+    - "tipster"
+    - "best bets"
+    - "predictions and odds"
+    - "how to watch"
+    - "tv channel and streaming"
+    - "streaming options"
+    - "paper talk"
+    # Chinese gambling / clickbait noise
+    - "博彩"
+    - "赔率"
+    - "盘口"
+    - "滚球"
+    - "推单"
+    - "红单"
+    - "足彩推荐"
+    - "体彩预测"
+    - "竞彩推荐"
+    - "亚盘"
+    - "欧赔"
+    - "大小球"
+    - "菠菜"
+
+  blocked_domains:
+    - "thesun.co.uk"
+    - "dailystar.co.uk"
+    - "express.co.uk"
+    - "donbalon.com"
+    - "caughtoffside.com"
+    - "teamtalk.com"
+    - "fichajes.net"
+    - "oddschecker.com"
+    - "bet365.com"
+    - "actionnetwork.com"
+
+  blocked_publishers:
+    - "CaughtOffside"
+    - "Football365"
+    - "GiveMeSport"
+    - "Sports Mole"
+    - "Legit.ng"
+    - "now.arsenal"
+    - "Just Arsenal"
+    - "Pain in the Arsenal"
+    - "TBR Football"
+    - "Football Insider"
+    - "TEAMtalk"
+    - "The Sun"
+    - "Daily Star"
+    - "Daily Express"
+    - "OneFootball"
+    - "Yardbarker"
+    - "BolaVIP"
+
+  trusted_publishers:
+    - "BBC"
+    - "The Athletic"
+    - "The New York Times"
+    - "The Guardian"
+    - "Arsenal.com"
+    - "Arseblog"
+    - "Evening Standard"
+    - "London Evening Standard"
+    - "The Standard"
+    - "Sky Sports"
+    - "ESPN"
+    - "The Telegraph"
+    - "The Times"
+    - "Financial Times"
+    - "Swiss Ramble"
+    - "Arsenal Supporters' Trust"
+    - "TNT Sports"
+    - "Reuters"
+    - "Associated Press"
+    - "Football.London"
+    - "Cannon Stats"
+    - "Arsenal Vision"
+
+clubs:
+  - id: arsenal
+    name_zh: 阿森纳
+    name_en: Arsenal
+    football_data_team_id: 57
+    accent_color: "#EF0107"
+    keywords:
+      - "arsenal"
+      - "gunners"
+      - "arteta"
+      - "emirates"
+      - "kroenke"
+      - "kse"
+      - "berta"
+      - "saka"
+      - "odegaard"
+      - "rice"
+      - "saliba"
+      - "gabriel"
+      - "raya"
+      - "timber"
+      - "white"
+      - "calafiori"
+      - "havertz"
+      - "martinelli"
+      - "trossard"
+      - "jesus"
+      - "merino"
+      - "nwaneri"
+      - "lewis-skelly"
+      - "nusa"
+      - "gyokeres"
+      - "zubimendi"
+    rumor_guidance: >-
+      以战略情报分析视角交叉审视五维信号（金融 PSR/SCR、管理层 Berta/KSE 决策、战绩与赛程负荷、Tier 1/2 舆论放风、核心球迷社区情绪）。
+      区分短期情绪噪音与实质动作前兆，严禁脱离证据与账本空想。
+    journalists:
+      - name: "David Ornstein"
+        x_handle: "David_Ornstein"
+        outlet: "The Athletic"
+        tier: "Tier 1"
+      - name: "Sami Mokbel"
+        x_handle: "SamiMokbel_BBC"
+        outlet: "BBC Sport"
+        tier: "Tier 1"
+      - name: "Charles Watts"
+        x_handle: "charles_watts"
+        outlet: "Arsenal Beat"
+        tier: "Tier 1"
+      - name: "James McNicholas"
+        x_handle: "gunnerblog"
+        outlet: "The Athletic"
+        tier: "Tier 1"
+      - name: "Amy Lawrence"
+        x_handle: "amylawrence71"
+        outlet: "The Athletic"
+        tier: "Tier 1"
+      - name: "Kieran Maguire"
+        x_handle: "KieranMaguire"
+        outlet: "Price of Football (Finance)"
+        tier: "Tier 1"
+      - name: "Swiss Ramble"
+        x_handle: "SwissRamble"
+        outlet: "Football Finance"
+        tier: "Tier 1"
+      - name: "Simon Collings"
+        x_handle: "sr_collings"
+        outlet: "Evening Standard"
+        tier: "Tier 2"
+      - name: "Fabrizio Romano"
+        x_handle: "FabrizioRomano"
+        outlet: "Transfer Correspondent"
+        tier: "Tier 2"
+      - name: "John Cross"
+        x_handle: "johncrossmirror"
+        outlet: "Mirror"
+        tier: "Tier 2"
+      - name: "Kaya Kaynak"
+        x_handle: "kayakaynak97"
+        outlet: "Arsenal Beat"
+        tier: "Tier 2"
+      - name: "Arseblog"
+        x_handle: "arseblog"
+        outlet: "Arseblog News"
+        tier: "Tier 2"
+    rss_feeds:
+      # 1. Media & Beat Reporters
+      - name: "BBC Sport - Arsenal"
+        url: "https://feeds.bbci.co.uk/sport/football/teams/arsenal/rss.xml"
+        default_tier: "Tier 1"
+        default_dimension: "media"
+        require_keyword_match: false
+      - name: "The Guardian - Arsenal"
+        url: "https://www.theguardian.com/football/arsenal/rss"
+        default_tier: "Tier 1"
+        default_dimension: "media"
+        require_keyword_match: false
+      - name: "Arseblog News"
+        url: "https://arseblog.news/feed/"
+        default_tier: "Tier 2"
+        default_dimension: "media"
+        require_keyword_match: false
+      - name: "Google News - Arsenal Beat & Transfers"
+        url: "https://news.google.com/rss/search?q=Arsenal+(Ornstein+OR+Mokbel+OR+%22Charles+Watts%22+OR+%22James+McNicholas%22+OR+%22Simon+Collings%22+OR+%22The+Athletic%22+OR+BBC)+when:2d&hl=en-GB&gl=GB&ceid=GB:en"
+        default_tier: "Community"
+        default_dimension: "media"
+        require_keyword_match: true
+        strict_publisher_whitelist: true
+
+      # 2. Finance & PSR / Sponsorship / Accounts
+      - name: "Google News - Arsenal Finance & PSR"
+        url: "https://news.google.com/rss/search?q=Arsenal+(PSR+OR+%22financial%22+OR+%22wage+bill%22+OR+revenue+OR+sponsorship+OR+%22Swiss+Ramble%22+OR+%22Kieran+Maguire%22+OR+amortisation)+when:7d&hl=en-GB&gl=GB&ceid=GB:en"
+        default_tier: "Community"
+        default_dimension: "finance"
+        require_keyword_match: true
+        strict_publisher_whitelist: true
+
+      # 3. Management, Governance & Contracts
+      - name: "Google News - Arsenal Management & Contracts"
+        url: "https://news.google.com/rss/search?q=Arsenal+(%22Andrea+Berta%22+OR+Kroenke+OR+KSE+OR+%22contract+talks%22+OR+%22new+deal%22+OR+%22sporting+director%22)+when:7d&hl=en-GB&gl=GB&ceid=GB:en"
+        default_tier: "Community"
+        default_dimension: "management"
+        require_keyword_match: true
+        strict_publisher_whitelist: true
+
+      # 4. Sporting Performance, Tactical Load & Injuries
+      - name: "Google News - Arteta, Injuries & Squad Load"
+        url: "https://news.google.com/rss/search?q=Arsenal+(Arteta+OR+injury+OR+fitness+OR+%22team+news%22+OR+rotation+OR+hamstring)+when:2d&hl=en-GB&gl=GB&ceid=GB:en"
+        default_tier: "Community"
+        default_dimension: "performance"
+        require_keyword_match: true
+        strict_publisher_whitelist: true
+      - name: "ESPN FC - Arsenal"
+        url: "https://www.espn.com/espn/rss/soccer/news"
+        default_tier: "Tier 2"
+        default_dimension: "performance"
+        require_keyword_match: true
+
+      # 5. Open Arsenal Community & Supporter Consensus (reliable open RSS)
+      - name: "Arseblog Blog & Arsecast"
+        url: "https://arseblog.com/feed/"
+        default_tier: "Tier 2"
+        default_dimension: "community"
+        require_keyword_match: false
+      - name: "Cannon Stats (Analytics Community)"
+        url: "https://www.cannonstats.com/feed"
+        default_tier: "Tier 2"
+        default_dimension: "community"
+        require_keyword_match: false
+      - name: "Google News - Arsenal Supporters & Community Pulse"
+        url: "https://news.google.com/rss/search?q=Arsenal+(%22Arsenal+Supporters+Trust%22+OR+%22Emirates+atmosphere%22+OR+%22ticket+prices%22+OR+%22Arseblog%22+OR+%22Arsenal+Vision%22)+when:7d&hl=en-GB&gl=GB&ceid=GB:en"
+        default_tier: "Community"
+        default_dimension: "community"
+        require_keyword_match: true
+        strict_publisher_whitelist: true
+
+    reddit:
+      subreddit: "Gunners"
+      min_score: 25
+      limit: 35
+      preferred_flairs:
+        - "Official Source"
+        - "Tier 1"
+        - "Tier 2"
+        - "News"
+        - "Injury News"
+        - "Discussion"
+        - "Pre-Match"
+        - "Post-Match"
+      blocked_flairs:
+        - "Meme"
+        - "Shitpost"
+        - "Rival Watch"
+        - "Art"
+        - "Wallpaper"
+        - "Tattoo"

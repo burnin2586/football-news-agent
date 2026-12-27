@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arsenal Strategic Intelligence Platform · 阿森纳五维战略情报与推演</title>
+  <style>
+    :root {
+      --red: #EF0107;
+      --red-dark: #991B1B;
+      --red-soft: #FEF2F2;
+      --navy: #0F172A;
+      --bg: #F4F5F7;
+      --card: #FFFFFF;
+      --border: #E5E7EB;
+      --text: #111827;
+      --muted: #6B7280;
+      --amber-bg: #FFFBEB;
+      --amber-text: #92400E;
+      --green-bg: #DCFCE7;
+      --green-text: #166534;
+      --blue-bg: #DBEAFE;
+      --blue-text: #1E40AF;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.55;
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      border-bottom: 4px solid var(--red);
+      padding: 18px 24px;
+    }
+    .container { max-width: 1260px; margin: 0 auto; padding: 0 20px; }
+    .header-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .eyebrow { font-size: 11px; letter-spacing: 0.12em; color: #9CA3AF; text-transform: uppercase; }
+    h1 { margin: 2px 0 0 0; font-size: 20px; font-weight: 700; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button {
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: opacity 0.15s;
+    }
+    button:disabled { opacity: 0.55; cursor: wait; }
+    .btn-primary { background: var(--red); color: #fff; }
+    .btn-secondary { background: #1E293B; color: #F9FAFB; border-color: #334155; }
+    .btn-light { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-lang { background: transparent; color: #E5E7EB; border-color: #475569; padding: 6px 11px; }
+
+    .static-banner {
+      display: none;
+      margin-top: 14px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: #1E3A8A;
+      font-size: 13px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 22px; font-weight: 700; margin: 4px 0; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-bottom: 3px solid transparent;
+      border-radius: 0;
+      padding: 10px 15px;
+      font-size: 14px;
+    }
+    .tab-btn.active { color: var(--red); border-bottom-color: var(--red); }
+    .panel { display: none; padding-bottom: 44px; }
+    .panel.active { display: block; }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill-red { background: #FEE2E2; color: var(--red-dark); }
+    .pill-green { background: var(--green-bg); color: var(--green-text); }
+    .pill-blue { background: var(--blue-bg); color: var(--blue-text); }
+    .pill-amber { background: #FEF3C7; color: var(--amber-text); }
+    .pill-gray { background: #E5E7EB; color: #374151; }
+
+    .hyp-card { margin-bottom: 14px; }
+    .hyp-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .bar-wrap { width: 120px; height: 8px; background: #E5E7EB; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--red); }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: #374151;
+      background: #F9FAFB;
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+    .ev-list { margin-top: 10px; border-top: 1px dashed var(--border); padding-top: 8px; font-size: 12.5px; }
+    .ev-item { padding: 4px 0; }
+    a { color: #1D4ED8; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #F3F4F6; }
+    th { font-size: 12px; color: var(--muted); background: #F9FAFB; }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 1.15fr) minmax(300px, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 860px) {
+      .sim-grid { grid-template-columns: 1fr; }
+    }
+    .form-row { margin-bottom: 12px; }
+    .form-row label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .form-row input[type="range"] { width: 100%; accent-color: var(--red); }
+    .gauge-track {
+      position: relative;
+      height: 16px;
+      background: #E5E7EB;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 6px 0;
+    }
+    .gauge-fill { height: 100%; transition: width 0.2s ease; }
+    .gauge-cap-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #111827;
+      left: 77.77%; /* 70% on a 0-90% scale */
+    }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid #F3F4F6;
+      font-size: 13px;
+    }
+
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+    .toast {
+      display: none;
+      margin: 12px 0;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      color: #065F46;
+      font-size: 13px;
+    }
+    input, select, textarea {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    .is-static .write-only { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <div class="eyebrow">Arsenal OSINT &amp; Decision Intelligence Platform · v2.1</div>
+        <h1 data-i18n="appTitle">阿森纳五维战略情报与动作推演工作台</h1>
+      </div>
+      <div class="btn-row">
+        <button class="btn-lang" id="btnLang" onclick="toggleLang()">EN</button>
+        <button class="btn-primary write-only" id="btnRefresh" onclick="refreshIntel()" data-i18n="btnRefresh">同步五维情报 &amp; 刷新推演</button>
+        <button class="btn-secondary write-only" id="btnGenReport" onclick="generateReport()" data-i18n="btnGenReport">生成周期五维研报</button>
+        <button class="btn-secondary write-only" id="btnExport" onclick="exportStatic()" data-i18n="btnExport">导出只读静态站</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="staticBanner" class="static-banner"></div>
+    <div id="toast" class="toast"></div>
+
+    <!-- Top KPI Strip -->
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label" data-i18n="kpiScrLabel">欧足联 70% SCR 阵容成本率水位</div>
+        <div class="kpi-val" id="kpiScr">--</div>
+        <div class="kpi-sub" id="kpiScrSub">--</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label" data-i18n="kpiGateLabel">24 个月合同决策门预警</div>
+        <div class="kpi-val" id="kpiGate">--</div>
+        <div class="kpi-sub" id="kpiGateSub">--</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label" data-i18n="kpiSigLabel">近 7 日五维有效信号</div>
+        <div class="kpi-val" id="kpiSignals">--</div>
+        <div class="kpi-sub" id="kpiSignalsSub">--</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label" data-i18n="kpiTrackLabel">推演胜率记录 &amp; 协同放风</div>
+        <div class="kpi-val" id="kpiTrack">--</div>
+        <div class="kpi-sub" id="kpiTrackSub">--</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('hypotheses', this)" data-i18n="tabHyp">动态动作推演看板</button>
+      <button class="tab-btn" onclick="switchTab('simulator', this)" data-i18n="tabSim">SCR / PSR 财务沙盘</button>
+      <button class="tab-btn" onclick="switchTab('signals', this)" data-i18n="tabSig">五维情报流 &amp; 放风雷达</button>
+      <button class="tab-btn" onclick="switchTab('baseline', this)"><span data-i18n="tabBase">金融与阵容合同账本</span> <span id="propBadge"></span></button>
+      <button class="tab-btn" onclick="switchTab('reports', this)" data-i18n="tabRep">周期战略研报舱</button>
+    </div>
+
+    <!-- Panel 1: Hypotheses & Track Record -->
+    <div id="panel-hypotheses" class="panel active">
+      <div id="hypothesesList"></div>
+
+      <details class="card write-only" style="margin-top:16px;">
+        <summary style="cursor:pointer;font-weight:600;font-size:14px;" data-i18n="addHypTitle">+ 新增自定义动作推演命题</summary>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px;">
+          <input id="newHypId" placeholder="命题编号 (如 H-LEFT-WING)" />
+          <input id="newHypCat" placeholder="类别 (如 引援策略 / 战术与负荷)" value="引援策略" />
+          <input id="newHypWin" placeholder="预计动作窗口 (如 2027 夏窗)" value="2027 夏窗" />
+          <input id="newHypConf" type="number" min="10" max="90" value="60" placeholder="初始置信度 %" />
+        </div>
+        <div style="margin-top:10px;">
+          <input id="newHypTitle" style="width:100%;" placeholder="命题陈述 (例如：夏窗优先触发左边锋解约金条款完成升级)" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+          <input id="newHypTriggers" placeholder="正向触发关键词，逗号分隔 (如 williams, nusa, left winger)" />
+          <input id="newHypWeakens" placeholder="反向削弱关键词，逗号分隔 (如 stay, no budget)" />
+        </div>
+        <div style="margin-top:10px;">
+          <button class="btn-primary" onclick="createHypothesis()" data-i18n="btnSaveHyp">保存推演命题</button>
+        </div>
+      </details>
+    </div>
+
+    <!-- Panel 2: Interactive UEFA 70% SCR & PSR Financial Simulator -->
+    <div id="panel-simulator" class="panel">
+      <div class="card" style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <strong style="font-size:15px;" data-i18n="simHeader">欧足联 70% 阵容成本率（SCR）与 PSR 交互式沙盘</strong>
+            <div style="font-size:12.5px;color:var(--muted);" data-i18n="simSub">
+              基于英超/欧足联最高 5 年摊销上限、8% 经纪人佣金估算及 Hale End 青训纯利润（£0 账面净值）规则实时测算。
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-light" onclick="applySimPreset('jan_opp')" data-i18n="preset1">场景1：冬窗机会型边锋</button>
+            <button class="btn-light" onclick="applySimPreset('marquee_breach')" data-i18n="preset2">场景2：直接豪购中锋(压测)</button>
+            <button class="btn-light" onclick="applySimPreset('swap_balance')" data-i18n="preset3">场景3：出售热苏斯腾薪换血</button>
+            <button class="btn-light" onclick="applySimPreset('reset')" data-i18n="presetReset">重置</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sim-grid">
+        <div class="card">
+          <div style="font-weight:700;margin-bottom:12px;" data-i18n="simInputsTitle">模拟交易参数</div>
+          <div class="form-row">
+            <label><span data-i18n="simFee">新援转会费 (£m)</span><span id="lblFee">£0m</span></label>
+            <input type="range" id="simFee" min="0" max="120" step="5" value="0" oninput="recalcSim()" />
+          </div>
+          <div class="form-row">
+            <label><span data-i18n="simYears">合同年限（规则上限按 5 年摊销）</span><span id="lblYears">5 年</span></label>
+            <input type="range" id="simYears" min="1" max="7" step="1" value="5" oninput="recalcSim()" />
+          </div>
+          <div class="form-row">
+            <label><span data-i18n="simWage">新援周薪 (£k/wk)</span><span id="lblWage">£0k</span></label>
+            <input type="range" id="simWage" min="0" max="350" step="10" value="0" oninput="recalcSim()" />
+          </div>
+          <div class="form-row">
+            <label><span data-i18n="simRenew">核心续约总周薪涨幅 (£k/wk)</span><span id="lblRenew">£0k</span></label>
+            <input type="range" id="simRenew" min="0" max="250" step="10" value="0" oninput="recalcSim()" />
+          </div>
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+          <div class="form-row">
+            <label><span data-i18n="simOutPlayer">拟出售球员（联动阵容账面净值）</span></label>
+            <select id="simOutPlayer" style="width:100%;" onchange="recalcSim()">
+              <option value="">-- 不出售球员 / None --</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label><span data-i18n="simOutFee">预计转出转会费 (£m)</span><span id="lblOutFee">£0m</span></label>
+            <input type="range" id="simOutFee" min="0" max="100" step="5" value="0" oninput="recalcSim()" />
+          </div>
+          <div class="form-row">
+            <label><span data-i18n="simRevDelta">商业/欧冠营收变动假设 (£m)</span><span id="lblRevDelta">£0m</span></label>
+            <input type="range" id="simRevDelta" min="-60" max="80" step="5" value="0" oninput="recalcSim()" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:15px;" data-i18n="simResultTitle">实时财务合规测算结果</strong>
+            <span id="simVerdictPill" class="pill pill-green">--</span>
+          </div>
+          <div style="display:flex;align-items:baseline;gap:10px;margin-top:10px;">
+            <span id="simProjScr" style="font-size:34px;font-weight:800;">68.2%</span>
+            <span id="simLimitNote" style="font-size:13px;color:var(--muted);">/ 70.0% UEFA SCR</span>
+          </div>
+          <div class="gauge-track">
+            <div id="simGaugeFill" class="gauge-fill" style="width:75%;background:#16A34A;"></div>
+            <div class="gauge-cap-line" title="70% UEFA SCR Cap"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:14px;">
+            <span>0%</span><span>50%</span><span>70% CAP</span><span>90%</span>
+          </div>
+          <div id="simExplanation" style="padding:10px 12px;border-radius:8px;background:#F9FAFB;font-size:13px;margin-bottom:12px;"></div>
+          <div class="metric-row"><span data-i18n="mNewAmort">+ 新增转会与佣金年摊销</span><strong id="mNewAmort">£0.0m</strong></div>
+          <div class="metric-row"><span data-i18n="mNewWage">+ 新援年薪支出</span><strong id="mNewWage">£0.0m</strong></div>
+          <div class="metric-row"><span data-i18n="mRenewWage">+ 核心续约年薪增量</span><strong id="mRenewWage">£0.0m</strong></div>
+          <div class="metric-row"><span data-i18n="mOutSave">- 出售释放年薪与摊销</span><strong id="mOutSave">£0.0m</strong></div>
+          <div class="metric-row"><span data-i18n="mBookVal">转出球员账面剩余净值</span><strong id="mBookVal">£0.0m</strong></div>
+          <div class="metric-row"><span data-i18n="mPsrProfit">出售当期 PSR/SCR 账面利润</span><strong id="mPsrProfit">£0.0m</strong></div>
+          <div class="metric-row" style="border-bottom:none;"><span data-i18n="mNetDelta">年度阵容成本净变动</span><strong id="mNetDelta">£0.0m</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 3: 5D Signals, Briefings & Manual OSINT Drop-in -->
+    <div id="panel-signals" class="panel">
+      <div id="briefingsBox" style="margin-bottom:14px;"></div>
+
+      <details class="card write-only" style="margin-bottom:16px;">
+        <summary style="cursor:pointer;font-weight:700;font-size:14px;color:var(--red-dark);" data-i18n="manualTitle">+ 手动 OSINT 情报投喂箱（粘贴 Swiss Ramble / X 推文 / Reddit 热帖一键入库）</summary>
+        <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-top:12px;">
+          <input id="manTitle" placeholder="情报标题（必填，如：Swiss Ramble 测算阿森纳 2026 财年营收破 £650m）" />
+          <select id="manDim">
+            <option value="auto">自动五维归类</option>
+            <option value="finance">金融与PSR</option>
+            <option value="management">管理与合同</option>
+            <option value="performance">战绩与负荷</option>
+            <option value="media">舆论与放风</option>
+            <option value="community">社区与情绪</option>
+          </select>
+          <select id="manTier">
+            <option value="Tier 1">Tier 1</option>
+            <option value="Official">Official</option>
+            <option value="Tier 2">Tier 2</option>
+            <option value="Community">Community</option>
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;">
+          <input id="manUrl" placeholder="原文链接（选填，留空自动生成本地笔记链接）" />
+          <input id="manSource" placeholder="信源/作者（如：Swiss Ramble / David Ornstein / r/Gunners）" />
+        </div>
+        <div style="margin-top:8px;">
+          <textarea id="manSummary" rows="2" style="width:100%;" placeholder="核心摘要或原文关键句（系统自动抽取球员/财务实体并触发推演重算）"></textarea>
+        </div>
+        <div style="margin-top:8px;">
+          <button class="btn-primary" onclick="submitManualSignal()" data-i18n="btnManualSubmit">投喂入库并刷新推演</button>
+        </div>
+      </details>
+
+      <div class="filter-bar">
+        <span style="font-size:13px;font-weight:600;" data-i18n="filterLabel">维度筛选：</span>
+        <select id="filterDim" onchange="loadSignals()">
+          <option value="all" data-i18n="dimAll">全部五个维度</option>
+          <option value="finance">金融与PSR / Finance</option>
+          <option value="management">管理与合同 / Management</option>
+          <option value="performance">战绩与负荷 / Sporting</option>
+          <option value="media">舆论与放风 / Media</option>
+          <option value="community">社区与情绪 / Community</option>
+        </select>
+        <select id="filterTier" onchange="loadSignals()">
+          <option value="all" data-i18n="tierAll">全部可信度等级</option>
+          <option value="Official">Official</option>
+          <option value="Tier 1">Tier 1</option>
+          <option value="Tier 2">Tier 2</option>
+          <option value="Community">Community</option>
+        </select>
+      </div>
+      <div class="card" style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:125px;" data-i18n="colDim">维度</th>
+              <th style="width:85px;" data-i18n="colTier">等级</th>
+              <th data-i18n="colTitle">情报标题与提取实体</th>
+              <th style="width:190px;" data-i18n="colSource">信源</th>
+              <th style="width:115px;" data-i18n="colTime">时间</th>
+            </tr>
+          </thead>
+          <tbody id="signalsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Panel 4: Financial & Squad Baseline -->
+    <div id="panel-baseline" class="panel">
+      <div id="proposalsBox" class="write-only"></div>
+      <div id="rulesBox" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:16px;"></div>
+      <div class="card" style="overflow-x:auto;">
+        <div style="font-weight:700;font-size:15px;margin-bottom:10px;" data-i18n="squadTableTitle">一线队合同周期、周薪、账面剩余摊销与负荷底表</div>
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="colPlayer">球员</th>
+              <th data-i18n="colPos">位置 / 年龄</th>
+              <th data-i18n="colExp">合同到期 (剩余月数)</th>
+              <th data-i18n="colWage">估算周薪</th>
+              <th data-i18n="colBook">账面未摊销净值</th>
+              <th data-i18n="colLoad">负荷风险</th>
+              <th data-i18n="colNotes">战略备注</th>
+            </tr>
+          </thead>
+          <tbody id="squadTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Panel 5: Periodic Strategic Reports -->
+    <div id="panel-reports" class="panel">
+      <div id="reportsBox"></div>
+    </div>
+  </div>
+
+  <script>
+    const STATIC_MODE = Boolean(window.__STATIC_MODE__);
+    let STATIC_SNAPSHOT = null;
+    let CACHE_FINANCIALS = null;
+    let CACHE_SQUAD = [];
+    let CACHE_OVERVIEW = null;
+    let CURRENT_LANG = localStorage.getItem('arsenal_intel_lang') || 'zh';
+
+    const I18N = {
+      zh: {
+        appTitle: '阿森纳五维战略情报与动作推演工作台',
+        btnRefresh: '同步五维情报 & 刷新推演',
+        btnGenReport: '生成周期五维研报',
+        btnExport: '导出只读静态站',
+        kpiScrLabel: '欧足联 70% SCR 阵容成本率水位',
+        kpiGateLabel: '24 个月合同决策门预警',
+        kpiSigLabel: '近 7 日五维有效信号',
+        kpiTrackLabel: '推演胜率记录 & 协同放风',
+        tabHyp: '动态动作推演看板',
+        tabSim: 'SCR / PSR 财务沙盘',
+        tabSig: '五维情报流 & 放风雷达',
+        tabBase: '金融与阵容合同账本',
+        tabRep: '周期战略研报舱',
+        addHypTitle: '+ 新增自定义动作推演命题',
+        btnSaveHyp: '保存推演命题',
+        simHeader: '欧足联 70% 阵容成本率（SCR）与 PSR 交互式沙盘',
+        simSub: '基于英超/欧足联最高 5 年摊销上限、8% 经纪人佣金估算及 Hale End 青训纯利润（£0 账面净值）规则实时测算。',
+        preset1: '场景1：冬窗机会型边锋',
+        preset2: '场景2：直接豪购中锋(压测)',
+        preset3: '场景3：出售热苏斯腾薪换血',
+        presetReset: '重置',
+        simInputsTitle: '模拟交易参数',
+        simFee: '新援转会费 (£m)',
+        simYears: '合同年限（规则上限按 5 年摊销）',
+        simWage: '新援周薪 (£k/wk)',
+        simRenew: '核心续约总周薪涨幅 (£k/wk)',
+        simOutPlayer: '拟出售球员（联动阵容账面净值）',
+        simOutFee: '预计转出转会费 (£m)',
+        simRevDelta: '商业/欧冠营收变动假设 (£m)',
+        simResultTitle: '实时财务合规测算结果',
+        mNewAmort: '+ 新增转会与佣金年摊销',
+        mNewWage: '+ 新援年薪支出',
+        mRenewWage: '+ 核心续约年薪增量',
+        mOutSave: '- 出售释放年薪与摊销',
+        mBookVal: '转出球员账面剩余净值',
+        mPsrProfit: '出售当期 PSR/SCR 账面利润',
+        mNetDelta: '年度阵容成本净变动',
+        manualTitle: '+ 手动 OSINT 情报投喂箱（粘贴 Swiss Ramble / X 推文 / Reddit 热帖一键入库）',
+        btnManualSubmit: '投喂入库并刷新推演',
+        filterLabel: '维度筛选：',
+        dimAll: '全部五个维度',
+        tierAll: '全部可信度等级',
+        colDim: '维度', colTier: '等级', colTitle: '情报标题与提取实体', colSource: '信源', colTime: '时间',
+        squadTableTitle: '一线队合同周期、周薪、账面剩余摊销与负荷底表',
+        colPlayer: '球员', colPos: '位置 / 年龄', colExp: '合同到期 (剩余月数)', colWage: '估算周薪', colBook: '账面未摊销净值', colLoad: '负荷风险', colNotes: '战略备注'
+      },
+      en: {
+        appTitle: 'Arsenal 5D Strategic Intelligence & Action Prediction Workbench',
+        btnRefresh: 'Sync 5D Signals & Re-Infer',
+        btnGenReport: 'Generate 5D Report',
+        btnExport: 'Export Static Site',
+        kpiScrLabel: 'UEFA 70% Squad Cost Ratio (SCR)',
+        kpiGateLabel: '24-Month Contract Decision Gate',
+        kpiSigLabel: '7-Day 5D Intelligence Signals',
+        kpiTrackLabel: 'Prediction Track Record & Briefings',
+        tabHyp: 'Action Hypotheses',
+        tabSim: 'SCR / PSR Simulator',
+        tabSig: '5D Signals & Briefings',
+        tabBase: 'Financial & Squad Ledger',
+        tabRep: 'Strategic Reports',
+        addHypTitle: '+ Add Custom Action Hypothesis',
+        btnSaveHyp: 'Save Hypothesis',
+        simHeader: 'Interactive UEFA 70% SCR & PSR Financial Simulator',
+        simSub: 'Deterministic rule engine: 5-year max amortization cap, 8% agent fee estimate, and £0 Hale End academy pure-profit accounting.',
+        preset1: 'Preset 1: Opportunistic Jan Winger',
+        preset2: 'Preset 2: £70m Striker Stress Test',
+        preset3: 'Preset 3: Sell Jesus + Upgrade Wing',
+        presetReset: 'Reset',
+        simInputsTitle: 'Deal Scenario Parameters',
+        simFee: 'Incoming Transfer Fee (£m)',
+        simYears: 'Contract Length (capped at 5y amort)',
+        simWage: 'Incoming Weekly Wage (£k/wk)',
+        simRenew: 'Core Renewal Wage Raise (£k/wk)',
+        simOutPlayer: 'Outgoing Player (linked to book value)',
+        simOutFee: 'Expected Sale Fee (£m)',
+        simRevDelta: 'Revenue / UCL Prize Delta (£m)',
+        simResultTitle: 'Live Compliance Calculation',
+        mNewAmort: '+ New Transfer & Agent Amort / yr',
+        mNewWage: '+ New Player Annual Wage',
+        mRenewWage: '+ Core Renewal Annual Wage Delta',
+        mOutSave: '- Outgoing Wage & Amort Saved / yr',
+        mBookVal: 'Outgoing Remaining Book Value',
+        mPsrProfit: 'Immediate PSR/SCR Sale Profit',
+        mNetDelta: 'Net Annual Squad Cost Delta',
+        manualTitle: '+ Manual OSINT Drop-in (Swiss Ramble / X / Reddit thread)',
+        btnManualSubmit: 'Ingest & Re-Run Inference',
+        filterLabel: 'Filter:',
+        dimAll: 'All 5 Dimensions',
+        tierAll: 'All Tiers',
+        colDim: 'Dimension', colTier: 'Tier', colTitle: 'Headline & Extracted Entities', colSource: 'Source', colTime: 'Time',
+        squadTableTitle: 'First-Team Contract, Wage, Book Value & Load Ledger',
+        colPlayer: 'Player', colPos: 'Pos / Age', colExp: 'Expiry (Months Left)', colWage: 'Est. Wage', colBook: 'Book Value', colLoad: 'Load Risk', colNotes: 'Strategic Notes'
+      }
+    };
+
+    function applyI18n() {
+      const dict = I18N[CURRENT_LANG] || I18N.zh;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById('btnLang').textContent = CURRENT_LANG === 'zh' ? 'EN' : '中文';
+      if (CACHE_OVERVIEW) renderOverviewCards(CACHE_OVERVIEW);
+      recalcSim();
+    }
+
+    function toggleLang() {
+      CURRENT_LANG = CURRENT_LANG === 'zh' ? 'en' : 'zh';
+      localStorage.setItem('arsenal_intel_lang', CURRENT_LANG);
+      applyI18n();
+      if (document.getElementById('panel-signals').classList.contains('active')) loadSignals();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 5000);
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('panel-' + name).classList.add('active');
+      btn.classList.add('active');
+      if (name === 'signals') loadSignals();
+      if (name === 'baseline') loadBaseline();
+      if (name === 'reports') loadReports();
+      if (name === 'simulator') recalcSim();
+    }
+
+    function tierPill(tier) {
+      if (tier === 'Official') return '<span class="pill pill-green">Official</span>';
+      if (tier === 'Tier 1') return '<span class="pill pill-blue">Tier 1</span>';
+      if (tier === 'Tier 2') return '<span class="pill pill-amber">Tier 2</span>';
+      return '<span class="pill pill-gray">Community</span>';
+    }
+
+    function feasibilityPill(tag) {
+      if (tag === 'feasible') return `<span class="pill pill-green">${CURRENT_LANG==='en'?'SCR Feasible':'财务可行'}</span>`;
+      if (tag === 'tight') return `<span class="pill pill-amber">${CURRENT_LANG==='en'?'SCR Tight':'财务紧绷'}</span>`;
+      if (tag === 'breach') return `<span class="pill pill-red">${CURRENT_LANG==='en'?'SCR Breach Risk':'触碰SCR红线'}</span>`;
+      return '';
+    }
+
+    function statusPill(status) {
+      if (status === 'confirmed') return `<span class="pill pill-green">${CURRENT_LANG==='en'?'Confirmed':'已命中 ✓'}</span>`;
+      if (status === 'partial') return `<span class="pill pill-amber">${CURRENT_LANG==='en'?'Partial':'部分命中'}</span>`;
+      if (status === 'falsified') return `<span class="pill pill-gray">${CURRENT_LANG==='en'?'Falsified':'已证伪 ✗'}</span>`;
+      return '';
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function buildSparkline(history) {
+      const pts = (history || []).map(h => Number(h.confidence));
+      if (pts.length < 2) return '';
+      const w = 96, h = 26, pad = 3;
+      const minV = Math.max(0, Math.min(...pts) - 5);
+      const maxV = Math.min(100, Math.max(...pts) + 5);
+      const span = Math.max(1, maxV - minV);
+      const coords = pts.map((v, i) => {
+        const x = pad + (i / (pts.length - 1)) * (w - 2 * pad);
+        const y = h - pad - ((v - minV) / span) * (h - 2 * pad);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" title="Confidence History" style="vertical-align:middle;"><polyline fill="none" stroke="#EF0107" stroke-width="2" points="${coords}" /></svg>`;
+    }
+
+    async function ensureStaticSnapshot() {
+      if (STATIC_MODE && !STATIC_SNAPSHOT) {
+        document.body.classList.add('is-static');
+        const res = await fetch('./snapshot.json');
+        STATIC_SNAPSHOT = await res.json();
+        const banner = document.getElementById('staticBanner');
+        banner.style.display = 'block';
+        banner.textContent = CURRENT_LANG === 'en'
+          ? `Public Read-Only Intelligence Snapshot (Updated: ${STATIC_SNAPSHOT.exported_at_local}) · Interactive SCR/PSR Simulator runs live in your browser.`
+          : `公开只读情报快照（更新于 ${STATIC_SNAPSHOT.exported_at_local}）· 右侧 SCR / PSR 财务沙盘与五维筛选在浏览器本地实时可交互。`;
+      }
+    }
+
+    async function loadOverview() {
+      await ensureStaticSnapshot();
+      let data;
+      if (STATIC_MODE) {
+        data = STATIC_SNAPSHOT.overview;
+        CACHE_SQUAD = STATIC_SNAPSHOT.baseline.squad || [];
+      } else {
+        const [ovRes, baseRes] = await Promise.all([fetch('/api/overview'), fetch('/api/baseline')]);
+        data = await ovRes.json();
+        const baseData = await baseRes.json();
+        CACHE_SQUAD = baseData.squad || [];
+      }
+      CACHE_OVERVIEW = data;
+      CACHE_FINANCIALS = data.financials;
+      populateSimSquadDropdown();
+      renderOverviewCards(data);
+      recalcSim();
+    }
+
+    function renderOverviewCards(data) {
+      if (data.financials) {
+        document.getElementById('kpiScr').textContent = `${data.financials.uefa_scr_est_pct}% / ${data.financials.uefa_scr_limit_pct}%`;
+        document.getElementById('kpiScrSub').textContent = CURRENT_LANG === 'en'
+          ? `Wages £${data.financials.est_annual_wage_bill_gbp_m}m · Amort £${data.financials.est_annual_amortization_gbp_m}m`
+          : `薪资 £${data.financials.est_annual_wage_bill_gbp_m}m · 摊销 £${data.financials.est_annual_amortization_gbp_m}m`;
+      }
+      const coreCnt = (data.alerts.urgent_core_renewals || []).length;
+      const exitCnt = (data.alerts.monetization_candidates || []).length;
+      document.getElementById('kpiGate').textContent = CURRENT_LANG === 'en'
+        ? `${coreCnt} Core / ${exitCnt} Exit Review`
+        : `${coreCnt} 核心 / ${exitCnt} 待评估`;
+      document.getElementById('kpiGateSub').textContent = (data.alerts.urgent_core_renewals || []).map(x => x.name.split(' ').pop()).slice(0,4).join(', ') || '--';
+
+      const dc = data.dimension_counts_7d || {};
+      document.getElementById('kpiSignals').textContent = `${data.total_signals_7d}`;
+      document.getElementById('kpiSignalsSub').textContent = CURRENT_LANG === 'en'
+        ? `Media ${dc.media||0} · Perf ${dc.performance||0} · Mgmt ${dc.management||0} · Fin ${dc.finance||0} · Comm ${dc.community||0}`
+        : `舆论 ${dc.media||0} · 战绩 ${dc.performance||0} · 管理 ${dc.management||0} · 金融 ${dc.finance||0} · 社区 ${dc.community||0}`;
+
+      const tr = data.track_record || {};
+      const br = data.briefings || [];
+      if (tr.total_resolved > 0) {
+        document.getElementById('kpiTrack').textContent = `${tr.weighted_hit_rate_pct}% (${tr.confirmed}/${tr.total_resolved})`;
+      } else {
+        document.getElementById('kpiTrack').textContent = CURRENT_LANG === 'en'
+          ? `${br.length} Briefing Clusters`
+          : `${br.length} 个协同放风簇`;
+      }
+      document.getElementById('kpiTrackSub').textContent = br.length
+        ? (CURRENT_LANG === 'en' ? `Radar: ${br.map(b => b.topic).slice(0,3).join(' / ')}` : `放风共振：${br.map(b => b.topic).slice(0,3).join(' / ')}`)
+        : (CURRENT_LANG === 'en' ? `${tr.total_active||0} active predictions tracked` : `当前追踪 ${tr.total_active||0} 条活跃命题，等待结算`);
+
+      const badge = document.getElementById('propBadge');
+      badge.innerHTML = (!STATIC_MODE && data.pending_proposals_count > 0)
+        ? `<span class="pill pill-red">${data.pending_proposals_count}</span>` : '';
+
+      renderHypotheses(data.hypotheses || []);
+      renderBriefings(br);
+    }
+
+    function renderHypotheses(list) {
+      const box = document.getElementById('hypothesesList');
+      if (!list.length) {
+        box.innerHTML = '<div class="card">No hypotheses yet.</div>';
+        return;
+      }
+      box.innerHTML = list.map(h => {
+        const trendLabel = h.trend === 'rising' ? '<span class="pill pill-red">↑</span>' :
+          (h.trend === 'falling' ? '<span class="pill pill-blue">↓</span>' : '<span class="pill pill-gray">→</span>');
+        const spark = buildSparkline(h.history);
+        const evHtml = (h.evidence || []).length ? `
+          <div class="ev-list">
+            <strong>${CURRENT_LANG==='en'?'Linked 5D Evidence':'关联五维证据链'} (${h.evidence.length}):</strong>
+            ${h.evidence.slice(0, 6).map(ev => `
+              <div class="ev-item">
+                ${ev.direction === 'supports' ? `<span class="pill pill-green">${CURRENT_LANG==='en'?'Supports':'支持'}</span>` : `<span class="pill pill-amber">${CURRENT_LANG==='en'?'Weakens':'削弱'}</span>`}
+                ${tierPill(ev.signal_tier)}
+                <a href="${escapeHtml(ev.signal_url)}" target="_blank" rel="noopener">${escapeHtml(ev.signal_title)}</a>
+                <span style="color:var(--muted);">(${escapeHtml(ev.signal_source)})</span>
+              </div>
+            `).join('')}
+          </div>` : '';
+
+        const resNoteHtml = h.resolution_note
+          ? `<div style="margin-top:8px;padding:8px 10px;background:#EFF6FF;border-radius:6px;font-size:12.5px;color:#1E3A8A;"><strong>结算复盘：</strong>${escapeHtml(h.resolution_note)}</div>`
+          : '';
+
+        const resolveControls = `
+          <details class="write-only" style="margin-top:10px;font-size:12.5px;">
+            <summary style="cursor:pointer;color:var(--muted);">${CURRENT_LANG==='en'?'Resolve / Post-Mortem':'事后结算 / 胜率归档'}</summary>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center;">
+              <select id="resStatus-${escapeHtml(h.id)}">
+                <option value="confirmed">命中 (Confirmed)</option>
+                <option value="partial">部分命中 (Partial)</option>
+                <option value="falsified">证伪 (Falsified)</option>
+                <option value="active">恢复活跃 (Active)</option>
+              </select>
+              <input id="resNote-${escapeHtml(h.id)}" style="flex:1;min-width:220px;" placeholder="简短复盘依据（如：1月30日官方租借签下某边锋）" value="${escapeHtml(h.resolution_note)}" />
+              <button class="btn-light" onclick="resolveHypothesis('${escapeHtml(h.id)}')">保存结算</button>
+            </div>
+          </details>`;
+
+        return `
+          <div class="card hyp-card">
+            <div class="hyp-top">
+              <div>
+                <span class="pill pill-red">${escapeHtml(h.category)}</span>
+                ${feasibilityPill(h.financial_feasibility)}
+                ${statusPill(h.status)}
+                <span style="font-size:12px;color:var(--muted);margin-left:6px;">${escapeHtml(h.id)} · ${escapeHtml(h.action_window)}</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                ${spark}
+                ${trendLabel}
+                <strong style="font-size:18px;">${h.confidence}%</strong>
+                <div class="bar-wrap"><div class="bar-fill" style="width:${h.confidence}%;"></div></div>
+              </div>
+            </div>
+            <div style="font-size:16px;font-weight:700;margin-top:8px;">${escapeHtml(h.title)}</div>
+            <div style="font-size:13.5px;color:#1F2937;margin-top:6px;">${escapeHtml(h.rationale || '')}</div>
+            <div class="meta-grid">
+              <div><strong>${CURRENT_LANG==='en'?'Financial Constraint: ':'金融约束：'}</strong>${escapeHtml(h.financial_constraint)}</div>
+              <div><strong>${CURRENT_LANG==='en'?'Management Prior: ':'管理层先验：'}</strong>${escapeHtml(h.management_prior)}</div>
+              <div><strong>${CURRENT_LANG==='en'?'Falsification: ':'证伪条件：'}</strong>${escapeHtml(h.falsification_criteria)}</div>
+            </div>
+            ${resNoteHtml}
+            ${evHtml}
+            ${resolveControls}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function populateSimSquadDropdown() {
+      const sel = document.getElementById('simOutPlayer');
+      const prev = sel.value;
+      sel.innerHTML = `<option value="">-- ${CURRENT_LANG==='en'?'No Outgoing Sale':'不出售球员'} --</option>` +
+        CACHE_SQUAD.map(p => {
+          const tag = p.is_academy_pure_profit ? 'Pure Profit £0' : `Book £${p.est_book_value_gbp_m}m`;
+          return `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)} (£${Math.round(p.est_weekly_wage_gbp/1000)}k/wk · ${tag})</option>`;
+        }).join('');
+      if (prev) sel.value = prev;
+    }
+
+    function applySimPreset(kind) {
+      const set = (id, val) => { document.getElementById(id).value = val; };
+      if (kind === 'jan_opp') {
+        set('simFee', 25); set('simYears', 5); set('simWage', 110); set('simRenew', 0); set('simOutPlayer', ''); set('simOutFee', 0); set('simRevDelta', 0);
+      } else if (kind === 'marquee_breach') {
+        set('simFee', 75); set('simYears', 5); set('simWage', 230); set('simRenew', 100); set('simOutPlayer', ''); set('simOutFee', 0); set('simRevDelta', 0);
+      } else if (kind === 'swap_balance') {
+        set('simFee', 65); set('simYears', 5); set('simWage', 180); set('simRenew', 80); set('simOutPlayer', 'Gabriel Jesus'); set('simOutFee', 25); set('simRevDelta', 15);
+      } else {
+        set('simFee', 0); set('simYears', 5); set('simWage', 0); set('simRenew', 0); set('simOutPlayer', ''); set('simOutFee', 0); set('simRevDelta', 0);
+      }
+      recalcSim();
+    }
+
+    function recalcSim() {
+      if (!CACHE_FINANCIALS) return;
+      const fee = Number(document.getElementById('simFee').value);
+      const yrs = Number(document.getElementById('simYears').value);
+      const wageK = Number(document.getElementById('simWage').value);
+      const renewK = Number(document.getElementById('simRenew').value);
+      const outName = document.getElementById('simOutPlayer').value;
+      const outFee = Number(document.getElementById('simOutFee').value);
+      const revDelta = Number(document.getElementById('simRevDelta').value);
+
+      document.getElementById('lblFee').textContent = `£${fee}m`;
+      document.getElementById('lblYears').textContent = CURRENT_LANG === 'en' ? `${yrs} yrs (amort: ${Math.min(yrs,5)}y)` : `${yrs} 年（按 ${Math.min(yrs,5)} 年摊销）`;
+      document.getElementById('lblWage').textContent = `£${wageK}k/wk`;
+      document.getElementById('lblRenew').textContent = `£${renewK}k/wk`;
+      document.getElementById('lblOutFee').textContent = `£${outFee}m`;
+      document.getElementById('lblRevDelta').textContent = `${revDelta>=0?'+':''}£${revDelta}m`;
+
+      const amortYears = Math.max(1, Math.min(yrs, 5));
+      const newAmort = (fee * 1.08) / amortYears;
+      const newWage = (wageK * 1000 * 52) / 1e6;
+      const renewWage = (renewK * 1000 * 52) / 1e6;
+
+      let outWageSaved = 0, outAmortSaved = 0, bookVal = 0, psrProfit = 0;
+      const player = CACHE_SQUAD.find(p => p.name === outName);
+      if (player) {
+        outWageSaved = (player.est_weekly_wage_gbp * 52) / 1e6;
+        bookVal = player.is_academy_pure_profit ? 0 : Number(player.est_book_value_gbp_m || 0);
+        const yrsLeft = Math.max(1, (player.months_remaining || 12) / 12);
+        outAmortSaved = bookVal / yrsLeft;
+        psrProfit = outFee - bookVal;
+      } else if (outFee > 0) {
+        psrProfit = outFee;
+      }
+
+      const baseRev = Math.max(1, CACHE_FINANCIALS.est_annual_revenue_gbp_m);
+      const baseCost = baseRev * (CACHE_FINANCIALS.uefa_scr_est_pct / 100);
+      const netDelta = newAmort + newWage + renewWage - outWageSaved - outAmortSaved;
+      const projCost = Math.max(0, baseCost + netDelta);
+      const projDenom = Math.max(1, baseRev + revDelta + psrProfit);
+      const projScr = (projCost / projDenom) * 100;
+      const limit = CACHE_FINANCIALS.uefa_scr_limit_pct || 70.0;
+      const headroom = limit - projScr;
+
+      document.getElementById('simProjScr').textContent = `${projScr.toFixed(1)}%`;
+      document.getElementById('simLimitNote').textContent = `/ ${limit.toFixed(1)}% UEFA SCR`;
+
+      const fill = document.getElementById('simGaugeFill');
+      fill.style.width = `${Math.min(100, (projScr / 90) * 100)}%`;
+
+      const pill = document.getElementById('simVerdictPill');
+      const exp = document.getElementById('simExplanation');
+      if (projScr <= limit - 1.5) {
+        fill.style.background = '#16A34A';
+        pill.className = 'pill pill-green';
+        pill.textContent = CURRENT_LANG === 'en' ? 'FEASIBLE' : '财务可行';
+        exp.textContent = CURRENT_LANG === 'en'
+          ? `Projected SCR is ${projScr.toFixed(1)}% (${headroom.toFixed(1)}% headroom below the ${limit}% UEFA ceiling).`
+          : `模拟后 SCR 为 ${projScr.toFixed(1)}%，低于 ${limit}% 红线并保有 ${headroom.toFixed(1)}% 安全垫，财务合规可行。`;
+      } else if (projScr <= limit) {
+        fill.style.background = '#D97706';
+        pill.className = 'pill pill-amber';
+        pill.textContent = CURRENT_LANG === 'en' ? 'TIGHT MARGIN' : '边缘紧绷';
+        exp.textContent = CURRENT_LANG === 'en'
+          ? `Projected SCR hits ${projScr.toFixed(1)}% (only ${headroom.toFixed(1)}% left). Requires disciplined wage control or commercial upside.`
+          : `模拟后 SCR 达到 ${projScr.toFixed(1)}%，仅余 ${headroom.toFixed(1)}% 缓冲空间，容错极窄，需配合薪资压降或商业增收。`;
+      } else {
+        fill.style.background = '#DC2626';
+        pill.className = 'pill pill-red';
+        pill.textContent = CURRENT_LANG === 'en' ? 'BREACHES CAP' : '触碰 70% 红线';
+        exp.textContent = CURRENT_LANG === 'en'
+          ? `Exceeds UEFA ${limit}% SCR ceiling by ${Math.abs(headroom).toFixed(1)}%. Needs outgoing high-wage or Hale End pure-profit sales first.`
+          : `超出欧足联 ${limit}% SCR 红线 ${Math.abs(headroom).toFixed(1)} 个百分点；不先清理高薪边缘球员或变现青训纯利润难以直接推进。`;
+      }
+
+      document.getElementById('mNewAmort').textContent = `+£${newAmort.toFixed(1)}m`;
+      document.getElementById('mNewWage').textContent = `+£${newWage.toFixed(1)}m`;
+      document.getElementById('mRenewWage').textContent = `+£${renewWage.toFixed(1)}m`;
+      document.getElementById('mOutSave').textContent = `-£${(outWageSaved + outAmortSaved).toFixed(1)}m`;
+      document.getElementById('mBookVal').textContent = `£${bookVal.toFixed(1)}m`;
+      document.getElementById('mPsrProfit').textContent = `${psrProfit>=0?'+':''}£${psrProfit.toFixed(1)}m`;
+      document.getElementById('mNetDelta').textContent = `${netDelta>=0?'+':''}£${netDelta.toFixed(1)}m`;
+    }
+
+    function renderBriefings(br) {
+      const box = document.getElementById('briefingsBox');
+      if (!br.length) { box.innerHTML = ''; return; }
+      box.innerHTML = `
+        <div class="card" style="background:var(--amber-bg);border-color:#FDE68A;">
+          <div style="font-weight:700;color:var(--amber-text);margin-bottom:6px;">
+            ${CURRENT_LANG==='en'?'7-Day Coordinated Briefing Radar':'7 日多记者协同放风预警 (Coordinated Briefing Radar)'}
+          </div>
+          ${br.map(b => `
+            <div style="font-size:13px;color:var(--amber-text);padding:4px 0;">
+              <strong>${escapeHtml(b.topic)}</strong> (${escapeHtml(b.highest_tier)} · ${escapeHtml(b.distinct_sources.join(' / '))})：${escapeHtml(b.interpretation)}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    async function loadSignals() {
+      const dim = document.getElementById('filterDim').value;
+      const tier = document.getElementById('filterTier').value;
+      let rows;
+      if (STATIC_MODE) {
+        rows = (STATIC_SNAPSHOT.signals || []).filter(s =>
+          (dim === 'all' || s.dimension === dim) && (tier === 'all' || s.tier === tier)
+        );
+      } else {
+        const res = await fetch(`/api/signals?dimension=${encodeURIComponent(dim)}&tier=${encodeURIComponent(tier)}&days=14`);
+        rows = await res.json();
+      }
+      const tbody = document.getElementById('signalsTableBody');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">暂无符合条件的情报信号。</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(s => `
+        <tr>
+          <td><span class="pill pill-red">${escapeHtml(CURRENT_LANG==='en'?(s.dimension_en||s.dimension):s.dimension_zh)}</span></td>
+          <td>${tierPill(s.tier)}</td>
+          <td>
+            <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener" style="font-weight:600;color:var(--text);">${escapeHtml(s.title)}</a>
+            <div style="margin-top:3px;">
+              ${(s.entities || []).map(e => `<span class="pill pill-gray" style="margin-right:4px;">${escapeHtml(e)}</span>`).join('')}
+            </div>
+          </td>
+          <td style="color:var(--muted);">${escapeHtml(s.author ? s.author + ' · ' + s.source_name : s.source_name)}</td>
+          <td style="color:var(--muted);font-size:12px;">${escapeHtml(s.published_at.slice(0, 16).replace('T', ' '))}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function loadBaseline() {
+      const data = STATIC_MODE ? STATIC_SNAPSHOT.baseline : await (await fetch('/api/baseline')).json();
+
+      const propBox = document.getElementById('proposalsBox');
+      const props = data.proposals || [];
+      if (!STATIC_MODE && props.length) {
+        propBox.innerHTML = `
+          <div class="card" style="margin-bottom:16px;background:var(--red-soft);border-color:#FECACA;">
+            <div style="font-weight:700;color:var(--red-dark);margin-bottom:8px;">待人工确认的基准账本变动建议 (${props.length})</div>
+            ${props.map(p => `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #FECACA;flex-wrap:wrap;">
+                <div style="font-size:13px;">
+                  <strong>[${escapeHtml(p.target_key)}]</strong> ${escapeHtml(p.proposed_change)}
+                  · <a href="${escapeHtml(p.evidence_url)}" target="_blank" rel="noopener">${escapeHtml(p.evidence_title)}</a>
+                </div>
+                <div class="btn-row">
+                  <button class="btn-primary" onclick="decideProposal(${p.id}, 'approved')">批准入账</button>
+                  <button class="btn-light" onclick="decideProposal(${p.id}, 'rejected')">忽略</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>`;
+      } else {
+        propBox.innerHTML = '';
+      }
+
+      const fin = data.financials;
+      const mgmt = data.management;
+      document.getElementById('rulesBox').innerHTML = `
+        <div class="card">
+          <div style="font-weight:700;margin-bottom:8px;">${CURRENT_LANG==='en'?'Financial & UEFA SCR Constraints':'财务与欧足联 SCR 核算约束'}</div>
+          <div style="font-size:13px;color:#374151;margin-bottom:8px;">${escapeHtml(fin ? fin.psr_summary_zh : '')}</div>
+          ${(fin?.structural_rules || []).map(r => `<div style="font-size:12.5px;margin-top:6px;"><strong>· ${escapeHtml(r.title)}：</strong>${escapeHtml(r.detail)}</div>`).join('')}
+        </div>
+        <div class="card">
+          <div style="font-weight:700;margin-bottom:8px;">${CURRENT_LANG==='en'?'Executive Decision Triangle':'管理层决策三角画像'}</div>
+          <div style="font-size:13px;color:#374151;margin-bottom:8px;">${escapeHtml(mgmt ? mgmt.governance_note : '')}</div>
+          ${(mgmt?.decision_makers || []).map(d => `<div style="font-size:12.5px;margin-top:6px;"><strong>· ${escapeHtml(d.name)} (${escapeHtml(d.role)})：</strong>${escapeHtml(d.style)}</div>`).join('')}
+        </div>
+      `;
+
+      document.getElementById('squadTableBody').innerHTML = (data.squad || []).map(p => `
+        <tr>
+          <td>
+            <strong>${escapeHtml(p.name)}</strong>
+            ${p.is_academy_pure_profit ? `<span class="pill pill-green" style="margin-left:4px;">${CURRENT_LANG==='en'?'Pure Profit':'青训纯利润'}</span>` : ''}
+          </td>
+          <td>${escapeHtml(p.position)} · ${p.age}</td>
+          <td>
+            ${escapeHtml(p.contract_expiry)}
+            ${p.in_24m_gate ? `<span class="pill pill-red" style="margin-left:4px;">${p.months_remaining}m</span>` : `<span style="color:var(--muted);">(${p.months_remaining}m)</span>`}
+          </td>
+          <td>£${(p.est_weekly_wage_gbp/1000).toFixed(0)}k/wk</td>
+          <td>£${p.est_book_value_gbp_m.toFixed(1)}m</td>
+          <td>${p.minute_load_risk === 'high' ? `<span class="pill pill-amber">${CURRENT_LANG==='en'?'High Load':'高负荷'}</span>` : escapeHtml(p.minute_load_risk)}</td>
+          <td style="color:#4B5563;font-size:12.5px;">${escapeHtml(p.notes)}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function submitManualSignal() {
+      const title = document.getElementById('manTitle').value.trim();
+      if (!title) { showToast('请填写情报标题'); return; }
+      const res = await fetch('/api/signals/manual', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          title,
+          summary: document.getElementById('manSummary').value.trim(),
+          url: document.getElementById('manUrl').value.trim(),
+          source_name: document.getElementById('manSource').value.trim() || 'Manual OSINT Drop-in',
+          dimension: document.getElementById('manDim').value,
+          tier: document.getElementById('manTier').value,
+        })
+      });
+      if (res.ok) {
+        const d = await res.json();
+        showToast(`手动线索已入库（${d.signal?.dimension || '已分类'}），并已重算 ${d.hypotheses_updated} 条推演命题`);
+        document.getElementById('manTitle').value = '';
+        document.getElementById('manSummary').value = '';
+        document.getElementById('manUrl').value = '';
+        await loadOverview();
+        await loadSignals();
+      }
+    }
+
+    async function resolveHypothesis(id) {
+      const status = document.getElementById(`resStatus-${id}`).value;
+      const resolution_note = document.getElementById(`resNote-${id}`).value.trim();
+      const res = await fetch(`/api/hypotheses/${encodeURIComponent(id)}/resolve`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({status, resolution_note})
+      });
+      if (res.ok) {
+        showToast(`命题 ${id} 已结算为 ${status}`);
+        await loadOverview();
+      }
+    }
+
+    async function decideProposal(id, decision) {
+      await fetch(`/api/proposals/${id}/decide`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({decision})
+      });
+      showToast(decision === 'approved' ? '已批准更新至本地基准账本' : '已忽略该条建议');
+      await loadBaseline();
+      await loadOverview();
+    }
+
+    async function createHypothesis() {
+      const id = document.getElementById('newHypId').value.trim();
+      const title = document.getElementById('newHypTitle').value.trim();
+      if (!id || !title) { showToast('请填写命题编号与命题陈述'); return; }
+      const res = await fetch('/api/hypotheses', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          id,
+          title,
+          category: document.getElementById('newHypCat').value.trim() || '自定义推演',
+          action_window: document.getElementById('newHypWin').value.trim() || '2027 观察期',
+          initial_confidence: parseInt(document.getElementById('newHypConf').value || '60', 10),
+          trigger_indicators: document.getElementById('newHypTriggers').value.split(',').map(s => s.trim()).filter(Boolean),
+          weakening_indicators: document.getElementById('newHypWeakens').value.split(',').map(s => s.trim()).filter(Boolean),
+        })
+      });
+      if (res.ok) {
+        showToast('新推演命题已加入看板');
+        document.getElementById('newHypId').value = '';
+        document.getElementById('newHypTitle').value = '';
+        await loadOverview();
+      }
+    }
+
+    async function refreshIntel() {
+      const btn = document.getElementById('btnRefresh');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/refresh', {method: 'POST'});
+        const stats = await res.json();
+        showToast(`同步完成：白名单清洗 ${stats.filtered_batch} 条，新入库 ${stats.newly_inserted} 条，放风簇 ${stats.briefing_clusters} 个`);
+        await loadOverview();
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function generateReport() {
+      const btn = document.getElementById('btnGenReport');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/reports/generate', {method: 'POST'});
+        const rep = await res.json();
+        showToast(`已生成《${rep.title}》`);
+        await loadReports();
+        document.querySelectorAll('.tab-btn')[4].click();
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function exportStatic() {
+      const btn = document.getElementById('btnExport');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/export-static', {method: 'POST'});
+        const d = await res.json();
+        showToast(`已导出只读静态站至 ${d.index_path}`);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function loadReports() {
+      const list = STATIC_MODE ? (STATIC_SNAPSHOT.reports || []) : await (await fetch('/api/reports')).json();
+      const box = document.getElementById('reportsBox');
+      if (!list.length) {
+        box.innerHTML = '<div class="card">暂无已生成的周期战略研报。</div>';
+        return;
+      }
+      box.innerHTML = list.map(r => `
+        <div class="card" style="margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+            <div>
+              <strong>${escapeHtml(r.title)}</strong>
+              <span class="pill pill-gray" style="margin-left:6px;">${r.mode === 'llm' ? 'LLM 深度推演' : '规则证据链引擎'}</span>
+            </div>
+            <button class="btn-light write-only" onclick="sendReportEmail(${r.id})">发送此研报至邮箱</button>
+          </div>
+          <pre style="white-space:pre-wrap;background:#F9FAFB;padding:14px;border-radius:8px;border:1px solid var(--border);font-size:13px;font-family:inherit;margin:0;">${escapeHtml(r.markdown_body)}</pre>
+        </div>
+      `).join('');
+    }
+
+    async function sendReportEmail(id) {
+      const res = await fetch(`/api/reports/${id}/send`, {method: 'POST'});
+      const data = await res.json();
+      if (res.ok) showToast(`邮件已通过 ${data.provider} 发送成功`);
+      else showToast(`发送失败：${data.detail}`);
+    }
+
+    applyI18n();
+    loadOverview();
+  </script>
+</body>
+</html>

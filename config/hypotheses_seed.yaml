@@ -1,0 +1,120 @@
+# ==============================================================================
+# 阿森纳未来动作推演初始命题库 (Active Strategic Hypotheses Seed)
+# 说明：每条命题显式声明底层财务/管理约束、正向强化指标、反向削弱指标与证伪条件。
+# ==============================================================================
+
+hypotheses:
+  - id: "H-JAN-ATTACK"
+    title: "冬窗锋线补强路径：优先寻找边路/前场机会型租借或低首付分期目标，回避溢价豪购中锋"
+    category: "引援策略"
+    action_window: "2027年1月冬窗"
+    initial_confidence: 68
+    financial_constraint: "欧足联 SCR 估算约 68.2% 贴近 70% 上限，冬窗直接吃进 £60m+ 转会费加 £200k 周薪压力极大。"
+    management_prior: "KSE 与阿尔特塔冬窗历史偏好机会主义（如特罗萨德/若日尼奥模式），把头号中锋/左边锋重金预算留到夏窗。"
+    trigger_indicators:
+      - "nusa"
+      - "winger"
+      - "loan"
+      - "january"
+      - "opportunity"
+      - "wishlist"
+      - "attack"
+      - "option to buy"
+      - "installment"
+    weakening_indicators:
+      - "record bid"
+      - "release clause triggered"
+      - "no signings"
+      - "quiet january"
+    falsification_criteria: "阿森纳在冬窗直接全额触发 £65m+ 级别主力中锋解约金，或官方明确宣布冬窗零引援。"
+
+  - id: "H-CORE-RENEW"
+    title: "核心资产保卫战：Berta 将优先敲定萨卡与萨利巴新长约，突破 £300k 顶薪锚点以锁死巅峰期"
+    category: "核心续约"
+    action_window: "2027年Q1-Q2（夏窗开启前）"
+    initial_confidence: 76
+    financial_constraint: "两人续约将显著推高固定薪资盘子，迫使管理层必须同步清理 1-2 份 £150k-£265k 的边缘高薪合同对冲 SCR。"
+    management_prior: "严守 24 个月合同红线，绝不允许萨卡或萨利巴带着 12 个月剩余合同进入夏窗面对皇马等豪门压价。"
+    trigger_indicators:
+      - "saka"
+      - "saliba"
+      - "contract"
+      - "extension"
+      - "renewal"
+      - "new deal"
+      - "talks"
+    weakening_indicators:
+      - "stall"
+      - "real madrid"
+      - "delay"
+      - "impasse"
+      - "reject"
+    falsification_criteria: "进入 2027 夏窗时两人仍未达成原则性续约协议，或 Tier 1 记者披露谈判搁置。"
+
+  - id: "H-SCR-CLEANUP"
+    title: "薪资与摊销腾笼换鸟：热苏斯/马丁内利/特罗萨德至少一人进入夏窗变现评估，为左边锋升级腾空间"
+    category: "财务与清洗"
+    action_window: "2027年夏窗筹备期"
+    initial_confidence: 64
+    financial_constraint: "热苏斯（£265k/周）与特罗萨德、马丁内利均临近 2027 合同节点，不出清高薪老将就难以在 70% SCR 内签下顶级左边锋。"
+    management_prior: "Berta 擅长通过提前半年接触买家或置换结构处理尾期高薪合同，避免重蹈早期自由身放人覆辙。"
+    trigger_indicators:
+      - "jesus"
+      - "martinelli"
+      - "trossard"
+      - "exit"
+      - "sale"
+      - "wage bill"
+      - "psr"
+      - "left winger"
+      - "offers"
+    weakening_indicators:
+      - "untouchable"
+      - "long-term extension"
+      - "staying"
+    falsification_criteria: "上述三人全部获新长约留队，或俱乐部决定维持现有左边路配置不再引援。"
+
+  - id: "H-LOAD-ROTATE"
+    title: "圣诞至欧冠淘汰赛负荷阈值：阿尔特塔将被迫上调恩瓦内里与斯凯利联赛首发比重以保护萨卡/厄德高"
+    category: "战术与负荷"
+    action_window: "未来 4-6 周密集赛程"
+    initial_confidence: 71
+    financial_constraint: "内部挖潜零新增摊销成本，每兑现一名青训常规轮换相当于节省 £40m+ 引援支出。"
+    management_prior: "阿尔特塔虽习惯死用主力，但在一周双赛叠加肌肉伤病预警时，对已通过战术验收的青训双子星信任度显著上升。"
+    trigger_indicators:
+      - "nwaneri"
+      - "lewis-skelly"
+      - "rotation"
+      - "fitness"
+      - "fatigue"
+      - "minutes"
+      - "hamstring"
+      - "injury"
+      - "start"
+    weakening_indicators:
+      - "unchanged xi"
+      - "loan move"
+    falsification_criteria: "连续三周一周双赛仍维持零轮换首发，或将青训核心外租。"
+
+  - id: "H-BERTA-SUMMER"
+    title: "Berta 夏窗前置布局：球探与经纪人接触重心转向具备明确解约金条款的西甲/欧洲大陆中前场"
+    category: "管理与球探"
+    action_window: "2027年1月-5月（夏窗前置谈判）"
+    initial_confidence: 62
+    financial_constraint: "解约金或清晰分期条款能避免英超内部溢价拉锯战，便于财务团队提前半年锁定现金流模型。"
+    management_prior: "Andrea Berta 在马竞与欧洲大陆长期积累的经纪人关系网，倾向提前在春季敲定球员个人条款再谈支付结构。"
+    trigger_indicators:
+      - "berta"
+      - "release clause"
+      - "la liga"
+      - "summer target"
+      - "groundwork"
+      - "agent"
+      - "scouting"
+      - "zubimendi"
+      - "gyokeres"
+      - "williams"
+    weakening_indicators:
+      - "premier league proven only"
+      - "recruitment shake-up"
+    falsification_criteria: "管理层公开或通过 Tier 1 吹风将夏窗目标完全锁定在英超本土溢价成名球星。"

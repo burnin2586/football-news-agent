@@ -1,0 +1,102 @@
+name: Arsenal Strategic Intelligence Pipeline (R2 Publish)
+
+on:
+  schedule:
+    # Daily at 00:15 UTC (08:15 Asia/Shanghai)
+    - cron: "15 0 * * *"
+  workflow_dispatch:
+    inputs:
+      send_email:
+        description: "Also email the generated strategic report"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+      upload_r2:
+        description: "Upload snapshot.json to Cloudflare R2 for lyuboning.com"
+        required: false
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arsenal-intel-r2-publish
+  cancel-in-progress: false
+
+jobs:
+  ingest-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Set up Python & install dependencies
+        run: uv sync --frozen || uv sync
+
+      - name: Run deterministic quality gate (pytest)
+        run: uv run pytest -q
+
+      - name: Restore persisted SQLite state cache (keeps hypothesis history across runs)
+        uses: actions/cache@v4
+        with:
+          path: data/arsenal_intel.db
+          key: arsenal-intel-db-${{ github.run_id }}
+          restore-keys: |
+            arsenal-intel-db-
+
+      - name: Ingest 5D signals, run inference, generate report & publish to R2
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta/openai' }}
+          LLM_MODEL: ${{ vars.LLM_MODEL || 'gemini-2.5-flash' }}
+          FOOTBALL_DATA_API_KEY: ${{ secrets.FOOTBALL_DATA_API_KEY }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_BASE_URL: ${{ vars.X_API_BASE_URL || 'https://api.twitterapi.io' }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_BUCKET_NAME: ${{ vars.R2_BUCKET_NAME || 'auto-news-digest' }}
+          EMAIL_PROVIDER: ${{ vars.EMAIL_PROVIDER || 'auto' }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM || 'Arsenal Intel <onboarding@resend.dev>' }}
+          SMTP_HOST: ${{ vars.SMTP_HOST || 'smtp.gmail.com' }}
+          SMTP_PORT: ${{ vars.SMTP_PORT || '587' }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_FROM: ${{ vars.SMTP_FROM }}
+          DIGEST_TIMEZONE: Asia/Shanghai
+        run: |
+          uv run python -m src.main init-db
+          uv run python -m src.main ingest
+          if [ "${{ inputs.send_email }}" = "true" ]; then
+            uv run python -m src.main report --send
+          else
+            uv run python -m src.main report
+          fi
+          if [ "${{ inputs.upload_r2 || 'true' }}" = "true" ]; then
+            uv run python -m src.main export-static --upload-r2 --r2-prefix arsenal-intel
+          else
+            uv run python -m src.main export-static
+          fi
+
+      - name: Upload preview artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arsenal-intel-snapshot-${{ github.run_id }}
+          path: |
+            dist/snapshot.json
+            output/latest_report.md
+          if-no-files-found: ignore

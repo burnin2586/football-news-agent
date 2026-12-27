@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ title }}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;color:#111827;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f3f4f6;padding:24px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:680px;background-color:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
+          <!-- Header -->
+          <tr>
+            <td style="padding:24px 28px;background-color:#111827;color:#ffffff;border-bottom:4px solid #EF0107;">
+              <div style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#9ca3af;margin-bottom:6px;">
+                ARSENAL STRATEGIC INTELLIGENCE &amp; ACTION INFERENCE
+              </div>
+              <div style="font-size:21px;font-weight:700;line-height:1.35;">{{ title }}</div>
+              <div style="font-size:12.5px;color:#d1d5db;margin-top:8px;">
+                生成时间：{{ generated_at_str }} · 推演引擎：{{ "LLM 五维交叉推演" if mode == "llm" else "规则与证据链引擎" }}
+              </div>
+            </td>
+          </tr>
+
+          <!-- Executive Summary -->
+          <tr>
+            <td style="padding:22px 28px 10px 28px;">
+              <div style="padding:14px 16px;background-color:#fef2f2;border-left:4px solid #EF0107;border-radius:6px;font-size:14px;line-height:1.65;color:#1f2937;">
+                <strong>核心研判总览：</strong>{{ executive_summary }}
+              </div>
+              {% if llm_commentary %}
+              <div style="margin-top:12px;font-size:14px;line-height:1.7;color:#374151;white-space:pre-line;">{{ llm_commentary }}</div>
+              {% endif %}
+            </td>
+          </tr>
+
+          <!-- Five-Dimension Snapshot Strip -->
+          <tr>
+            <td style="padding:12px 28px;">
+              <div style="font-size:14px;font-weight:700;color:#111827;margin-bottom:8px;">一、五维基准约束与近 7 日信号分布</div>
+              <div style="padding:12px 14px;background-color:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;line-height:1.7;color:#374151;">
+                {% if financials %}
+                <div><strong>金融红线：</strong>欧足联 SCR 估算 {{ financials.uefa_scr_est_pct }}% / {{ financials.uefa_scr_limit_pct }}%（余量 {{ alerts.scr_headroom_pct }}%），年度薪资约 £{{ financials.est_annual_wage_bill_gbp_m }}m，年度摊销约 £{{ financials.est_annual_amortization_gbp_m }}m。</div>
+                {% endif %}
+                <div><strong>24 个月合同决策门：</strong>核心待续约 {{ alerts.urgent_core_renewals | map(attribute='name') | join(', ') or '无' }}；潜在变现/腾薪评估 {{ alerts.monetization_candidates | map(attribute='name') | join(', ') or '无' }}。</div>
+                {% if fixture_snapshot %}
+                <div><strong>战绩与负荷：</strong>{{ fixture_snapshot.summary_zh }}</div>
+                {% endif %}
+                <div><strong>7 日信号入库：</strong>金融 {{ dim_counts.finance }} · 管理合同 {{ dim_counts.management }} · 战绩负荷 {{ dim_counts.performance }} · 舆论放风 {{ dim_counts.media }} · 社区情绪 {{ dim_counts.community }}</div>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Coordinated Briefings -->
+          {% if briefings %}
+          <tr>
+            <td style="padding:12px 28px;">
+              <div style="font-size:14px;font-weight:700;color:#111827;margin-bottom:8px;">二、多记者协同放风监测（Briefing Radar）</div>
+              {% for b in briefings %}
+              <div style="padding:10px 14px;margin-bottom:8px;background-color:#fffbeb;border:1px solid #fde68a;border-radius:8px;font-size:13px;color:#92400e;">
+                <strong>{{ b.topic }}</strong>（{{ b.highest_tier }} · 信源：{{ b.distinct_sources | join(' / ') }}）<br/>
+                {{ b.interpretation }}
+              </div>
+              {% endfor %}
+            </td>
+          </tr>
+          {% endif %}
+
+          <!-- Active Action Hypotheses -->
+          <tr>
+            <td style="padding:12px 28px;">
+              <div style="font-size:14px;font-weight:700;color:#111827;margin-bottom:10px;">三、阿森纳未来动作推演看板（按置信度排序）</div>
+              {% for h in hypotheses %}
+              <div style="padding:14px 16px;margin-bottom:12px;background-color:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;">
+                <div style="margin-bottom:6px;">
+                  <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background-color:#111827;color:#ffffff;">{{ h.confidence }}%</span>
+                  <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background-color:#fee2e2;color:#991b1b;margin-left:4px;">{{ h.category }}</span>
+                  <span style="font-size:12px;color:#6b7280;margin-left:6px;">窗口：{{ h.action_window }} · 趋势：{{ "升温 ↑" if h.trend == "rising" else ("降温 ↓" if h.trend == "falling" else "平稳 →") }}</span>
+                </div>
+                <div style="font-size:15px;font-weight:700;color:#111827;line-height:1.45;margin-bottom:6px;">{{ h.title }}</div>
+                <div style="font-size:13px;color:#374151;line-height:1.6;margin-bottom:6px;">{{ h.rationale or h.management_prior }}</div>
+                <div style="font-size:12px;color:#6b7280;">财务约束：{{ h.financial_constraint }}</div>
+                {% if h.evidence %}
+                <div style="margin-top:8px;padding-top:8px;border-top:1px dashed #e5e7eb;font-size:12px;color:#4b5563;">
+                  最新关联证据：
+                  {% for ev in h.evidence[:3] %}
+                  <div style="margin-top:3px;">
+                    [{{ "支持" if ev.direction == "supports" else "削弱" }} · {{ ev.signal_tier }}]
+                    <a href="{{ ev.signal_url }}" style="color:#2563eb;text-decoration:none;">{{ ev.signal_title }}</a>
+                  </div>
+                  {% endfor %}
+                </div>
+                {% endif %}
+              </div>
+              {% endfor %}
+            </td>
+          </tr>
+
+          <!-- Key Signals by Dimension -->
+          <tr>
+            <td style="padding:12px 28px 24px 28px;">
+              <div style="font-size:14px;font-weight:700;color:#111827;margin-bottom:10px;">四、近期高权重情报摘录</div>
+              {% for s in signals[:12] %}
+              <div style="padding:8px 0;border-bottom:1px solid #f3f4f6;font-size:13px;line-height:1.5;">
+                <span style="font-weight:600;color:#991b1b;">[{{ dim_labels[s.dimension] }} · {{ s.tier }}]</span>
+                <a href="{{ s.url }}" style="color:#111827;text-decoration:none;font-weight:500;">{{ s.title }}</a>
+                <span style="color:#6b7280;font-size:12px;">({{ s.source_name }})</span>
+              </div>
+              {% endfor %}
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

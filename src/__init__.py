@@ -1,0 +1,1 @@
+"""Football News Agent package."""
