@@ -76,33 +76,33 @@ def simulate_scr_scenario(
     if projected_scr_pct <= financials.uefa_scr_limit_pct - 1.5:
         verdict = "feasible"
         exp_zh = (
-            f"财务可行：模拟后 SCR 为 {projected_scr_pct}%（低于 {financials.uefa_scr_limit_pct}% 红线，"
-            f"保留 {headroom_after_pct}% 安全垫），年度阵容成本净变化 {net_squad_cost_delta_m:+.1f}m 英镑。"
+            f"预算安全：模拟后花钱比例为 {projected_scr_pct}%（低于 {financials.uefa_scr_limit_pct}% 红线，"
+            f"还留有 {headroom_after_pct}% 安全空间），每年阵容总成本净变化 {net_squad_cost_delta_m:+.1f}m 英镑。"
         )
         exp_en = (
-            f"Feasible: Projected SCR is {projected_scr_pct}% (within {financials.uefa_scr_limit_pct}% cap, "
-            f"{headroom_after_pct}% headroom left). Net annual squad cost delta: £{net_squad_cost_delta_m:+.1f}m."
+            f"Safe margin: Projected spending is {projected_scr_pct}% (within {financials.uefa_scr_limit_pct}% cap, "
+            f"{headroom_after_pct}% headroom left). Net annual squad cost change: £{net_squad_cost_delta_m:+.1f}m."
         )
     elif projected_scr_pct <= financials.uefa_scr_limit_pct:
         verdict = "tight"
         exp_zh = (
-            f"边缘紧绷：模拟后 SCR 升至 {projected_scr_pct}%，仅剩 {headroom_after_pct}% 余量，"
-            "落地需配合额外商业增收、分期压低首年成本或同步清洗高薪轮换。"
+            f"贴近红线：模拟后升至 {projected_scr_pct}%，只剩 {headroom_after_pct}% 缓冲空间，"
+            "落地最好配合卖人腾薪、分期付款或增加欧冠与商业收入。"
         )
         exp_en = (
-            f"Tight margin: Projected SCR reaches {projected_scr_pct}% ({headroom_after_pct}% margin left). "
-            "Requires wage offloads or commercial upside to stay compliant."
+            f"Near cap: Projected spending reaches {projected_scr_pct}% ({headroom_after_pct}% left). "
+            "Requires outgoing sales or extra commercial/UCL income to stay comfortable."
         )
     else:
         verdict = "breach"
         exp_zh = (
-            f"触碰红线：模拟后 SCR 达到 {projected_scr_pct}%，超出欧足联 {financials.uefa_scr_limit_pct}% 上限 "
-            f"{abs(headroom_after_pct)} 个百分点；不先出售球员套现（尤其高薪老将或青训纯利润）难以直接推进。"
+            f"超出 70% 红线：模拟后达到 {projected_scr_pct}%，超过欧足联 {financials.uefa_scr_limit_pct}% 上限 "
+            f"{abs(headroom_after_pct)}%；必须先卖掉高薪轮换或自家青训球员腾出预算。"
         )
         exp_en = (
-            f"Breaches UEFA SCR cap: Projected SCR hits {projected_scr_pct}% "
-            f"({abs(headroom_after_pct)}% above the {financials.uefa_scr_limit_pct}% ceiling). "
-            "Requires prior sales (high-wage exits or Hale End pure profit) before executing."
+            f"Over 70% cap: Projected spending hits {projected_scr_pct}% "
+            f"({abs(headroom_after_pct)}% above the {financials.uefa_scr_limit_pct}% limit). "
+            "Requires outgoing sales before completing this deal."
         )
 
     return SCRSimulationResult(
@@ -134,12 +134,16 @@ def score_hypothesis_financial_feasibility(
         return "neutral", 0
 
     cat = hyp.category
-    if "财务" in cat or "清洗" in cat:
-        # Selling high-wage / expiring player (e.g. Jesus at £20m) relieves SCR -> strongly feasible
+    if "财务" in cat or "清洗" in cat or "卖人" in cat:
+        # Pick an expiring rotation/exit candidate from current squad instead of hardcoding departed players
+        candidate = next(
+            (p.name for p in squad if p.role == "exit_candidate"),
+            next((p.name for p in squad if p.months_remaining() <= 24), ""),
+        )
         sim = simulate_scr_scenario(
             financials,
             squad,
-            SCRSimulationRequest(outgoing_player_name="Gabriel Jesus", outgoing_sale_fee_gbp_m=20.0),
+            SCRSimulationRequest(outgoing_player_name=candidate, outgoing_sale_fee_gbp_m=22.0),
         )
         return sim.verdict, (3 if sim.verdict == "feasible" else 0)
 
@@ -176,8 +180,8 @@ def score_hypothesis_financial_feasibility(
         )
         return sim.verdict, (1 if sim.verdict in ("feasible", "tight") else -3)
 
-    if "战术" in cat or "负荷" in cat:
-        # Internal academy promotion has £0 incremental SCR cost -> maximally feasible
+    if "战术" in cat or "负荷" in cat or "体能" in cat or "轮换" in cat:
+        # Internal rotation / recall has £0 incremental transfer amortization -> maximally feasible
         return "feasible", 2
 
     return "neutral", 0

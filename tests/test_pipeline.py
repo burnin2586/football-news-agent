@@ -41,10 +41,16 @@ def test_configs_and_24m_contract_gate_alerts():
     )
     assert alerts["scr_headroom_pct"] == pytest.approx(1.8)
     urgent_names = {p["name"] for p in alerts["urgent_core_renewals"]}
-    assert "Bukayo Saka" in urgent_names
-    assert "William Saliba" in urgent_names
+    assert "Martin Odegaard" in urgent_names
+    assert "Kai Havertz" in urgent_names
     assert "Bukayo Saka" in alerts["pure_profit_assets"]
     assert "Ethan Nwaneri" in alerts["pure_profit_assets"]
+    squad_names = {p.name for p in baseline.squad}
+    assert "Gabriel Jesus" not in squad_names
+    assert "Gabriel Martinelli" not in squad_names
+    assert "Leandro Trossard" not in squad_names
+    assert "Viktor Gyokeres" in squad_names
+    assert "Bruno Guimaraes" in squad_names
 
 
 def test_five_dimension_classifier_and_noise_filter():
@@ -305,7 +311,7 @@ def test_fastapi_workbench_endpoints_and_report_generation(tmp_path: Path, monke
     assert stats["newly_inserted"] == 1
 
     rep = run_generate_report(db=db, output_dir=tmp_path / "out", send_email=False)
-    assert "阿森纳五维战略情报与动作推演研报" in rep.title
+    assert "阿森纳周期观察简报" in rep.title
     assert (tmp_path / "out" / "latest_report.md").is_file()
 
     app = create_app(db_path=db_file)
@@ -428,17 +434,17 @@ def test_scr_financial_simulator_pure_profit_and_breach_detection():
     assert pure_profit_res.psr_profit_on_sale_m == 100.0
     assert pure_profit_res.verdict == "feasible"
 
-    # 3. Selling purchased player (Gabriel Jesus, £9m book value) at £25m yields £16m PSR profit
-    jesus_res = simulate_scr_scenario(
+    # 3. Selling purchased player (Mikel Merino, £13.5m book value) at £25m yields £11.5m PSR profit
+    merino_res = simulate_scr_scenario(
         baseline.financials,
         baseline.squad,
         SCRSimulationRequest(
-            outgoing_player_name="Gabriel Jesus",
+            outgoing_player_name="Mikel Merino",
             outgoing_sale_fee_gbp_m=25.0,
         ),
     )
-    assert jesus_res.outgoing_book_value_m == pytest.approx(9.0)
-    assert jesus_res.psr_profit_on_sale_m == pytest.approx(16.0)
+    assert merino_res.outgoing_book_value_m == pytest.approx(13.5)
+    assert merino_res.psr_profit_on_sale_m == pytest.approx(11.5)
 
 
 def test_v21_manual_dropin_resolution_track_record_and_static_export(tmp_path: Path, monkeypatch):

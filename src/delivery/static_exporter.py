@@ -84,7 +84,7 @@ def build_public_snapshot(db: IntelDatabase, tz_name: str = "Asia/Shanghai") -> 
             "squad": squad_rows,
             "proposals": [],
         },
-        "reports": [r.model_dump() for r in reports],
+        "reports": [r.model_dump(exclude={"html_body"}) for r in reports],
     }
 
 

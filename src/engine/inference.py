@@ -148,19 +148,24 @@ def _run_rule_inference(
         else:
             trend = "stable"
 
+        fin_label_zh = {
+            "feasible": "预算较宽裕",
+            "tight": "预算偏紧",
+            "breach": "超出预算红线",
+            "neutral": "预算影响中性",
+        }.get(fin_tag, "预算影响中性")
         scr_note = (
-            f"欧足联 SCR 余量 {alerts['scr_headroom_pct']}%（财务可行性：{fin_tag}）；"
+            f"当前离欧足联 70% 花钱上限还剩 {alerts['scr_headroom_pct']}%（{fin_label_zh}）；"
             if alerts.get("scr_headroom_pct") is not None
             else ""
         )
         rationale = (
-            f"{scr_note}近 14 日共关联正向支持证据 {support_count} 条（加权 {support_score}）、"
-            f"反向削弱证据 {weaken_count} 条（加权 {weaken_score}）"
-            + ("，且检测到多记者协同吹风簇加持。" if briefing_bonus else "。")
+            f"{scr_note}近 14 天找到 {support_count} 条支持新闻、{weaken_count} 条反向新闻"
+            + ("，且多家靠谱媒体同周聚焦了相关名字。" if briefing_bonus else "。")
             + (
-                " 综合五维约束，该动作路径正在升温。"
+                "综合来看，这件事发生的可能性正在上升。"
                 if trend == "rising"
-                else (" 当前逆向约束占优，短期落地概率下修。" if trend == "falling" else " 暂维持基准预期，等待新催化信号。")
+                else ("目前阻力较大，短期落地的可能性有所下降。" if trend == "falling" else "目前保持原有判断，等待新消息推动。")
             )
         )
         db.update_hypothesis_assessment(
@@ -169,7 +174,7 @@ def _run_rule_inference(
             trend,
             rationale,
             financial_feasibility=fin_tag,
-            history_note=f"规则推演 (+{support_count}/-{weaken_count} 证据)",
+            history_note=f"规则更新 (+{support_count}/-{weaken_count} 条新闻)",
         )
 
     return db.list_hypotheses(include_evidence=True)
@@ -320,7 +325,7 @@ def generate_strategic_report(
     except Exception:
         local_dt = now_utc
     date_str = local_dt.strftime("%Y-%m-%d")
-    label = period_label or f"{date_str} 五维战略推演简报"
+    label = period_label or f"{date_str} 阿森纳周期观察简报"
 
     financials = db.get_financial_baseline()
     management = db.get_management_baseline()
@@ -334,12 +339,12 @@ def generate_strategic_report(
 
     top_hyps = hypotheses[:3]
     default_exec_summary = (
-        f"近 7 日共捕获五维有效信号 {sum(dim_counts.values())} 条（舆论 {dim_counts['media']} / "
-        f"战绩负荷 {dim_counts['performance']} / 管理合同 {dim_counts['management']} / "
-        f"金融 {dim_counts['finance']} / 社区 {dim_counts['community']}），"
-        f"识别多记者协同放风簇 {len(briefings)} 个。"
+        f"近 7 天共筛选出 {sum(dim_counts.values())} 条靠谱消息（媒体风向 {dim_counts['media']} / "
+        f"赛程伤病 {dim_counts['performance']} / 合同高层 {dim_counts['management']} / "
+        f"预算财务 {dim_counts['finance']} / 球迷讨论 {dim_counts['community']}），"
+        f"有 {len(briefings)} 个名字被多家权威媒体同时提及。"
         + (
-            f" 当前置信度最高的俱乐部预期动作为「{top_hyps[0].title}」（{top_hyps[0].confidence}%）。"
+            f"目前可能性最高的一条判断是「{top_hyps[0].title}」（{top_hyps[0].confidence}%）。"
             if top_hyps
             else ""
         )
@@ -415,7 +420,7 @@ def generate_strategic_report(
         key=lambda s: (TIER_RANK[s.tier], -s.published_at.timestamp()),
     )
 
-    title = f"阿森纳五维战略情报与动作推演研报 · {date_str}"
+    title = f"阿森纳周期观察简报 · {date_str}"
     md_body = render_report_markdown(
         title=title,
         generated_at_str=local_dt.strftime("%Y-%m-%d %H:%M %Z"),

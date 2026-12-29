@@ -52,9 +52,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: data/arsenal_intel.db
-          key: arsenal-intel-db-${{ github.run_id }}
+          key: arsenal-intel-db-v2-${{ github.run_id }}
           restore-keys: |
-            arsenal-intel-db-
+            arsenal-intel-db-v2-
 
       - name: Ingest 5D signals, run inference, generate report & publish to R2
         env:

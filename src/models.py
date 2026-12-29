@@ -9,19 +9,19 @@ TierLevel = Literal["Official", "Tier 1", "Tier 2", "Community"]
 DimensionName = Literal["finance", "management", "performance", "media", "community"]
 
 DIMENSION_LABELS_ZH: dict[DimensionName, str] = {
-    "finance": "金融与PSR",
-    "management": "管理与合同",
-    "performance": "战绩与负荷",
-    "media": "舆论与放风",
-    "community": "社区与情绪",
+    "finance": "预算与财务",
+    "management": "合同与高层",
+    "performance": "赛程与伤病",
+    "media": "媒体风向",
+    "community": "球迷讨论",
 }
 
 DIMENSION_LABELS_EN: dict[DimensionName, str] = {
-    "finance": "Finance & SCR",
-    "management": "Governance & Contracts",
-    "performance": "Sporting & Load",
-    "media": "Media Briefings",
-    "community": "Community Pulse",
+    "finance": "Budget & Finance",
+    "management": "Contracts & Club",
+    "performance": "Fixtures & Injuries",
+    "media": "Media Radar",
+    "community": "Fan Discussion",
 }
 
 

@@ -228,22 +228,22 @@
     <!-- Top KPI Strip -->
     <div class="kpi-grid">
       <div class="card">
-        <div class="kpi-label" data-i18n="kpiScrLabel">欧足联 70% SCR 阵容成本率水位</div>
+        <div class="kpi-label" data-i18n="kpiScrLabel">欧足联 70% 花钱上限</div>
         <div class="kpi-val" id="kpiScr">--</div>
         <div class="kpi-sub" id="kpiScrSub">--</div>
       </div>
       <div class="card">
-        <div class="kpi-label" data-i18n="kpiGateLabel">24 个月合同决策门预警</div>
+        <div class="kpi-label" data-i18n="kpiGateLabel">两年内到期合同预警</div>
         <div class="kpi-val" id="kpiGate">--</div>
         <div class="kpi-sub" id="kpiGateSub">--</div>
       </div>
       <div class="card">
-        <div class="kpi-label" data-i18n="kpiSigLabel">近 7 日五维有效信号</div>
+        <div class="kpi-label" data-i18n="kpiSigLabel">近 7 天靠谱消息</div>
         <div class="kpi-val" id="kpiSignals">--</div>
         <div class="kpi-sub" id="kpiSignalsSub">--</div>
       </div>
       <div class="card">
-        <div class="kpi-label" data-i18n="kpiTrackLabel">推演胜率记录 &amp; 协同放风</div>
+        <div class="kpi-label" data-i18n="kpiTrackLabel">多家媒体同步聚焦</div>
         <div class="kpi-val" id="kpiTrack">--</div>
         <div class="kpi-sub" id="kpiTrackSub">--</div>
       </div>
@@ -251,11 +251,11 @@
 
     <!-- Tabs -->
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('hypotheses', this)" data-i18n="tabHyp">动态动作推演看板</button>
-      <button class="tab-btn" onclick="switchTab('simulator', this)" data-i18n="tabSim">SCR / PSR 财务沙盘</button>
-      <button class="tab-btn" onclick="switchTab('signals', this)" data-i18n="tabSig">五维情报流 &amp; 放风雷达</button>
-      <button class="tab-btn" onclick="switchTab('baseline', this)"><span data-i18n="tabBase">金融与阵容合同账本</span> <span id="propBadge"></span></button>
-      <button class="tab-btn" onclick="switchTab('reports', this)" data-i18n="tabRep">周期战略研报舱</button>
+      <button class="tab-btn active" onclick="switchTab('hypotheses', this)" data-i18n="tabHyp">近期动向预测</button>
+      <button class="tab-btn" onclick="switchTab('simulator', this)" data-i18n="tabSim">交易市场模拟器</button>
+      <button class="tab-btn" onclick="switchTab('signals', this)" data-i18n="tabSig">靠谱消息与媒体风向</button>
+      <button class="tab-btn" onclick="switchTab('baseline', this)"><span data-i18n="tabBase">一线队阵容与体能</span> <span id="propBadge"></span></button>
+      <button class="tab-btn" onclick="switchTab('reports', this)" data-i18n="tabRep">定期汇总报告</button>
     </div>
 
     <!-- Panel 1: Hypotheses & Track Record -->
@@ -288,15 +288,15 @@
       <div class="card" style="margin-bottom:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
           <div>
-            <strong style="font-size:15px;" data-i18n="simHeader">欧足联 70% 阵容成本率（SCR）与 PSR 交互式沙盘</strong>
+            <strong style="font-size:15px;" data-i18n="simHeader">交易市场模拟器</strong>
             <div style="font-size:12.5px;color:var(--muted);" data-i18n="simSub">
-              基于英超/欧足联最高 5 年摊销上限、8% 经纪人佣金估算及 Hale End 青训纯利润（£0 账面净值）规则实时测算。
+              拖动滑块模拟阿森纳买人、续约或卖人，按最长 5 年转会费分摊与青训 £0 账面纯利润规则实时测算是否超欧足联 70% 上限。
             </div>
           </div>
           <div class="btn-row">
-            <button class="btn-light" onclick="applySimPreset('jan_opp')" data-i18n="preset1">场景1：冬窗机会型边锋</button>
-            <button class="btn-light" onclick="applySimPreset('marquee_breach')" data-i18n="preset2">场景2：直接豪购中锋(压测)</button>
-            <button class="btn-light" onclick="applySimPreset('swap_balance')" data-i18n="preset3">场景3：出售热苏斯腾薪换血</button>
+            <button class="btn-light" onclick="applySimPreset('jan_opp')" data-i18n="preset1">场景1：冬窗 £35m 补左边锋</button>
+            <button class="btn-light" onclick="applySimPreset('marquee_breach')" data-i18n="preset2">场景2：豪购 £75m 巨星压测</button>
+            <button class="btn-light" onclick="applySimPreset('swap_balance')" data-i18n="preset3">场景3：卖梅里诺 + 续约主力</button>
             <button class="btn-light" onclick="applySimPreset('reset')" data-i18n="presetReset">重置</button>
           </div>
         </div>
@@ -478,22 +478,22 @@
         btnRefresh: '同步五维情报 & 刷新推演',
         btnGenReport: '生成周期五维研报',
         btnExport: '导出只读静态站',
-        kpiScrLabel: '欧足联 70% SCR 阵容成本率水位',
-        kpiGateLabel: '24 个月合同决策门预警',
-        kpiSigLabel: '近 7 日五维有效信号',
-        kpiTrackLabel: '推演胜率记录 & 协同放风',
-        tabHyp: '动态动作推演看板',
-        tabSim: 'SCR / PSR 财务沙盘',
-        tabSig: '五维情报流 & 放风雷达',
-        tabBase: '金融与阵容合同账本',
-        tabRep: '周期战略研报舱',
-        addHypTitle: '+ 新增自定义动作推演命题',
-        btnSaveHyp: '保存推演命题',
-        simHeader: '欧足联 70% 阵容成本率（SCR）与 PSR 交互式沙盘',
-        simSub: '基于英超/欧足联最高 5 年摊销上限、8% 经纪人佣金估算及 Hale End 青训纯利润（£0 账面净值）规则实时测算。',
-        preset1: '场景1：冬窗机会型边锋',
-        preset2: '场景2：直接豪购中锋(压测)',
-        preset3: '场景3：出售热苏斯腾薪换血',
+        kpiScrLabel: '欧足联 70% 花钱上限',
+        kpiGateLabel: '两年内到期合同预警',
+        kpiSigLabel: '近 7 天靠谱消息',
+        kpiTrackLabel: '多家媒体同步聚焦',
+        tabHyp: '近期动向预测',
+        tabSim: '交易市场模拟器',
+        tabSig: '靠谱消息与媒体风向',
+        tabBase: '一线队阵容与体能',
+        tabRep: '定期汇总报告',
+        addHypTitle: '+ 新增自定义预测',
+        btnSaveHyp: '保存预测',
+        simHeader: '交易市场模拟器',
+        simSub: '拖动滑块模拟阿森纳买人、续约或卖人，实时测算是否超欧足联 70% 花钱红线。',
+        preset1: '场景1：冬窗 £35m 补左边锋',
+        preset2: '场景2：豪购 £75m 巨星压测',
+        preset3: '场景3：卖梅里诺 + 续约主力',
         presetReset: '重置',
         simInputsTitle: '模拟交易参数',
         simFee: '新援转会费 (£m)',
@@ -529,18 +529,18 @@
         kpiGateLabel: '24-Month Contract Decision Gate',
         kpiSigLabel: '7-Day 5D Intelligence Signals',
         kpiTrackLabel: 'Prediction Track Record & Briefings',
-        tabHyp: 'Action Hypotheses',
-        tabSim: 'SCR / PSR Simulator',
-        tabSig: '5D Signals & Briefings',
-        tabBase: 'Financial & Squad Ledger',
-        tabRep: 'Strategic Reports',
-        addHypTitle: '+ Add Custom Action Hypothesis',
-        btnSaveHyp: 'Save Hypothesis',
-        simHeader: 'Interactive UEFA 70% SCR & PSR Financial Simulator',
-        simSub: 'Deterministic rule engine: 5-year max amortization cap, 8% agent fee estimate, and £0 Hale End academy pure-profit accounting.',
-        preset1: 'Preset 1: Opportunistic Jan Winger',
-        preset2: 'Preset 2: £70m Striker Stress Test',
-        preset3: 'Preset 3: Sell Jesus + Upgrade Wing',
+        tabHyp: 'Next Moves',
+        tabSim: 'Transfer Market Simulator',
+        tabSig: 'News & Media Radar',
+        tabBase: 'Squad & Fatigue',
+        tabRep: 'Summary Reports',
+        addHypTitle: '+ Add Custom Forecast',
+        btnSaveHyp: 'Save Forecast',
+        simHeader: 'Transfer Market Simulator',
+        simSub: 'Drag sliders to test signings, renewals, and outgoing sales against UEFA’s 70% spending cap.',
+        preset1: 'Preset 1: £35m Jan Left Winger',
+        preset2: 'Preset 2: £75m Star Stress Test',
+        preset3: 'Preset 3: Sell Merino + Renewals',
         presetReset: 'Reset',
         simInputsTitle: 'Deal Scenario Parameters',
         simFee: 'Incoming Transfer Fee (£m)',
@@ -805,11 +805,11 @@
     function applySimPreset(kind) {
       const set = (id, val) => { document.getElementById(id).value = val; };
       if (kind === 'jan_opp') {
-        set('simFee', 25); set('simYears', 5); set('simWage', 110); set('simRenew', 0); set('simOutPlayer', ''); set('simOutFee', 0); set('simRevDelta', 0);
+        set('simFee', 35); set('simYears', 5); set('simWage', 110); set('simRenew', 0); set('simOutPlayer', ''); set('simOutFee', 0); set('simRevDelta', 0);
       } else if (kind === 'marquee_breach') {
-        set('simFee', 75); set('simYears', 5); set('simWage', 230); set('simRenew', 100); set('simOutPlayer', ''); set('simOutFee', 0); set('simRevDelta', 0);
+        set('simFee', 75); set('simYears', 5); set('simWage', 230); set('simRenew', 80); set('simOutPlayer', ''); set('simOutFee', 0); set('simRevDelta', 0);
       } else if (kind === 'swap_balance') {
-        set('simFee', 65); set('simYears', 5); set('simWage', 180); set('simRenew', 80); set('simOutPlayer', 'Gabriel Jesus'); set('simOutFee', 25); set('simRevDelta', 15);
+        set('simFee', 45); set('simYears', 5); set('simWage', 140); set('simRenew', 60); set('simOutPlayer', 'Mikel Merino'); set('simOutFee', 25); set('simRevDelta', 15);
       } else {
         set('simFee', 0); set('simYears', 5); set('simWage', 0); set('simRenew', 0); set('simOutPlayer', ''); set('simOutFee', 0); set('simRevDelta', 0);
       }
@@ -1003,7 +1003,7 @@
           </td>
           <td>£${(p.est_weekly_wage_gbp/1000).toFixed(0)}k/wk</td>
           <td>£${p.est_book_value_gbp_m.toFixed(1)}m</td>
-          <td>${p.minute_load_risk === 'high' ? `<span class="pill pill-amber">${CURRENT_LANG==='en'?'High Load':'高负荷'}</span>` : escapeHtml(p.minute_load_risk)}</td>
+          <td>${p.minute_load_risk === 'high' ? `<span class="pill pill-red">${CURRENT_LANG==='en'?'High (Injury Risk)':'高风险（易累伤）'}</span>` : (p.minute_load_risk === 'medium' ? `<span class="pill pill-amber">${CURRENT_LANG==='en'?'Medium':'中等'}</span>` : `<span class="pill pill-gray">${CURRENT_LANG==='en'?'Low':'较低'}</span>`)}</td>
           <td style="color:#4B5563;font-size:12.5px;">${escapeHtml(p.notes)}</td>
         </tr>
       `).join('');
@@ -1124,23 +1124,31 @@
       }
     }
 
+    function renderReportMarkdownSafe(md) {
+      const escaped = escapeHtml(md || '');
+      return escaped
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener" style="color:var(--red-dark);text-decoration:underline;">$1 ↗</a>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br/>');
+    }
+
     async function loadReports() {
       const list = STATIC_MODE ? (STATIC_SNAPSHOT.reports || []) : await (await fetch('/api/reports')).json();
       const box = document.getElementById('reportsBox');
       if (!list.length) {
-        box.innerHTML = '<div class="card">暂无已生成的周期战略研报。</div>';
+        box.innerHTML = '<div class="card">暂无已生成的周期汇总报告。</div>';
         return;
       }
       box.innerHTML = list.map(r => `
-        <div class="card" style="margin-bottom:16px;">
+        <div class="card" style="margin-bottom:16px;overflow-wrap:anywhere;word-break:break-word;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
             <div>
               <strong>${escapeHtml(r.title)}</strong>
-              <span class="pill pill-gray" style="margin-left:6px;">${r.mode === 'llm' ? 'LLM 深度推演' : '规则证据链引擎'}</span>
+              <span class="pill pill-gray" style="margin-left:6px;">${r.mode === 'llm' ? 'AI 交叉分析' : '规则引擎生成'}</span>
             </div>
-            <button class="btn-light write-only" onclick="sendReportEmail(${r.id})">发送此研报至邮箱</button>
+            <button class="btn-light write-only" onclick="sendReportEmail(${r.id})">发送此简报至邮箱</button>
           </div>
-          <pre style="white-space:pre-wrap;background:#F9FAFB;padding:14px;border-radius:8px;border:1px solid var(--border);font-size:13px;font-family:inherit;margin:0;">${escapeHtml(r.markdown_body)}</pre>
+          <div style="background:#F9FAFB;padding:14px;border-radius:8px;border:1px solid var(--border);font-size:13px;line-height:1.7;overflow-wrap:anywhere;word-break:break-word;">${renderReportMarkdownSafe(r.markdown_body)}</div>
         </div>
       `).join('');
     }

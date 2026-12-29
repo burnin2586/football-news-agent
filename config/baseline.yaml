@@ -1,15 +1,15 @@
 # ==============================================================================
-# 阿森纳战略基准账本 (Slow-Variable Baseline Ledger)
-# 说明：数值基于公开财报、Swiss Ramble 与权威媒体估算建立初始锚点。
-# 平台支持从新情报自动生成「账本变更建议」，经人工确认后再更新，确保推演底表可靠。
+# 阿森纳 2026/27 赛季阵容与预算基准账本
+# 说明：数值基于公开财报与主流媒体估算建立，支持按最新转会与续约事实更新。
+# 2026 夏窗离队：热苏斯（巴萨）、马丁内利（利雅得新月）、特罗萨德（贝西克塔斯）
 # ==============================================================================
 
 financials:
-  accounting_period: "FY2025/26 - FY2026/27 (欧冠常态化周期)"
+  accounting_period: "2025/26 - 2026/27 赛季（欧冠常态化周期）"
   psr_status: "moderate_headroom"
   psr_summary_zh: >-
-    英超 PSR 三年滚动亏损上限内安全垫较稳，真正的硬约束来自欧足联 70% 阵容成本率（SCR：球员工资 + 转会摊销 + 经纪人佣金 / 营业收入）。
-    这意味着冬窗若无重大伤病危机或极低首付租借机会，俱乐部不会轻易吃进高薪长摊销包袱；夏窗大手笔引援则高度依赖高薪边缘球员出清或青训「纯利润」变现。
+    英超三年亏损红线目前空间较稳，真正的花钱硬限制来自欧足联 70% 阵容成本上限（每年球员工资 + 转会费分摊 + 经纪人佣金，不能超过俱乐部总收入的 70%）。
+    2026 夏窗签下吉马良斯与孔萨后，花钱比例已接近红线，冬窗更可能以租借或低首付分期方式补强，大额引援需先通过卖人腾出工资空间。
   est_annual_revenue_gbp_m: 630.0
   est_annual_wage_bill_gbp_m: 332.0
   est_annual_amortization_gbp_m: 148.0
@@ -18,82 +18,51 @@ financials:
   top_wage_ceiling_gbp_wk: 300000
   structural_rules:
     - id: "RULE-SCR-70"
-      title: "欧足联 70% 阵容成本率（SCR）紧箍咒"
-      detail: "当前估算 SCR 约 68.2%，逼近 70% 红线；新增一名转会费 £60m（5年摊销 £12m/年）+ 周薪 £200k（£10.4m/年）的新援，每年将直接增加约 £22.4m 阵容成本，需同步腾出相当额度的薪资或纯利润。"
+      title: "欧足联 70% 花钱上限"
+      detail: "当前估算已占收入 68.2%，距离 70% 红线只剩 1.8%。若新买一名 6000 万英镑（按 5 年平摊每年 1200 万）且周薪 20 万英镑（年薪 1040 万）的球员，每年会多花约 2240 万英镑，必须同步卖人腾空间。"
     - id: "RULE-PURE-PROFIT"
-      title: "Hale End 青训纯利润杠杆"
-      detail: "自家青训球员账面未摊销净值为 £0，出售转会费在当期财报全额计入利润；外购球员出售价必须高于「剩余账面摊销净值」才能产生正向财务收益。"
+      title: "自家青训卖出全算纯利润"
+      detail: "自家青训球员没有转会买入成本（未摊完转会费为 £0），卖多少钱在财报上就全算纯利润。外购球员的卖价必须高于未摊完转会费，账面上才算赚钱。"
     - id: "RULE-24M-GATE"
-      title: "合同剩余 24 个月决策铁律"
-      detail: "主力进入合同最后 24 个月内必须启动续约锁定资产价值；轮换或边缘球员若剩 18-24 个月无续约计划，优先在夏窗推向市场避免自由身贬值。"
+      title: "合同剩不到 2 年必须做决定"
+      detail: "主力合同剩不到 24 个月时必须提前谈续约；轮换球员若不打算续约，一般会提前在夏窗出售，避免拖到最后一年被压价或自由身白走。"
 
 management:
   governance_note: >-
-    KSE + Andrea Berta + Mikel Arteta 三角结构：KSE 管总资本回报率与薪资总额纪律，
-    Berta 管交易结构、合同周期与欧洲大陆球探/经纪人渠道，Arteta 拥有技战术画像与更衣室准入一票否决权。
+    老板克伦克家族（KSE）、体育总监贝尔塔（Andrea Berta）与主教练阿尔特塔三方分工：KSE 把控总预算与薪资纪律，贝尔塔负责合同年限、转会谈判与欧洲球探网络，阿尔特塔把关战术匹配度与更衣室文化。
   decision_makers:
-    - name: "KSE (Stan & Josh Kroenke)"
-      role: "所有权与资本审批"
-      style: "重视欧冠稳定席位与俱乐部长期资产估值；夏窗愿意为头号结构性拼图批预算，但冬窗历来排斥溢价恐慌性买断。"
-    - name: "Andrea Berta"
-      role: "体育总监 (Sporting Director)"
-      style: "擅长西甲/意甲及欧洲一线经纪人网络，偏好利用解约金分期、租借附条件买断与球员置换做账面结构优化，对 24 个月合同红线执行极严。"
-    - name: "Mikel Arteta"
-      role: "主教练 (Manager)"
-      style: "极度强调无球对抗强度、压迫执行力与多位置摇摆能力；日常排兵高度依赖核心 14-15 人，容易在圣诞至欧冠淘汰赛阶段引发右路与中场主力负荷过载。"
+    - name: "KSE (克伦克家族)"
+      role: "俱乐部老板与预算审批"
+      style: "看重稳定欧冠资格和球队长期资产价值；夏窗愿意为核心拼图批大预算，冬窗历来不爱溢价恐慌性买人。"
+    - name: "Andrea Berta (贝尔塔)"
+      role: "体育总监"
+      style: "熟悉西甲、意甲及欧洲一线经纪人网络，擅长用分期、先租后买和解约金条款控制当年账面压力，对合同剩不到 2 年的节点执行很严格。"
+    - name: "Mikel Arteta (阿尔特塔)"
+      role: "主教练"
+      style: "非常看重无球跑动强度、高位逼抢和多位置适应能力；排兵习惯重用核心主力，密集赛程下容易出现右路与中场主力疲劳过载。"
 
 squad:
-  # contract_expiry 使用 YYYY-MM-DD；系统将按当前日期自动计算剩余月数并触发 <=24 个月预警
+  # contract_expiry 使用 YYYY-MM-DD；系统按当前日期自动计算剩余月数，<=24 个月自动预警
   - name: "Bukayo Saka"
     position: "RW"
     age: 25
-    contract_expiry: "2027-06-30"
-    est_weekly_wage_gbp: 295000
+    contract_expiry: "2031-06-30"
+    est_weekly_wage_gbp: 300000
     est_book_value_gbp_m: 0.0
     is_academy_pure_profit: true
     role: "core_pillar"
     minute_load_risk: "high"
-    notes: "非卖品核心，已进入新顶薪长约续约关键窗口；长期全勤导致腿筋与右路负荷需要严格监控。"
-  - name: "William Saliba"
-    position: "CB"
-    age: 25
-    contract_expiry: "2027-06-30"
-    est_weekly_wage_gbp: 190000
-    est_book_value_gbp_m: 4.0
-    is_academy_pure_profit: false
-    role: "core_pillar"
-    minute_load_risk: "high"
-    notes: "防线基石，皇马长期关注背景下的头号续约锁死对象，续约后薪资预计跃升至顶薪梯队。"
-  - name: "Gabriel Magalhaes"
-    position: "CB"
-    age: 29
-    contract_expiry: "2029-06-30"
-    est_weekly_wage_gbp: 165000
-    est_book_value_gbp_m: 6.0
-    is_academy_pure_profit: false
-    role: "core_pillar"
-    minute_load_risk: "high"
-    notes: "中卫搭档与定位球核心得分点，合同安全期充裕。"
+    notes: "2026 年 2 月已续顶薪长约至 2031；刚伤愈复出，近期需严控上场时间避免拉伤复发。"
   - name: "Declan Rice"
     position: "CM/DM"
     age: 27
-    contract_expiry: "2028-06-30"
-    est_weekly_wage_gbp: 240000
+    contract_expiry: "2031-06-30"
+    est_weekly_wage_gbp: 290000
     est_book_value_gbp_m: 31.5
     is_academy_pure_profit: false
     role: "core_pillar"
     minute_load_risk: "high"
-    notes: "中场发动机，2028 到期（附续约选项），处于 24 个月观察线边缘，摊销占比最高。"
-  - name: "Martin Odegaard"
-    position: "AM/CM"
-    age: 28
-    contract_expiry: "2028-06-30"
-    est_weekly_wage_gbp: 240000
-    est_book_value_gbp_m: 6.0
-    is_academy_pure_profit: false
-    role: "core_pillar"
-    minute_load_risk: "high"
-    notes: "队长与前场压迫组织轴心，缺阵时球队阵地战破密防效率波动明显。"
+    notes: "已续长约至 2031；中场铁人，出场时间长期排全队前列，密集赛程需注意疲劳。"
   - name: "Kai Havertz"
     position: "CF/AM"
     age: 27
@@ -103,27 +72,87 @@ squad:
     is_academy_pure_profit: false
     role: "core_starter"
     minute_load_risk: "medium"
-    notes: "顶薪梯队，战术支点与压迫价值突出，薪资与剩余摊销决定其长期留队主力定位。"
-  - name: "David Raya"
-    position: "GK"
-    age: 31
+    notes: "合同剩 18 个月，已进入两年续约窗口，前场支点与逼抢作用重要。"
+  - name: "William Saliba"
+    position: "CB"
+    age: 25
+    contract_expiry: "2030-06-30"
+    est_weekly_wage_gbp: 250000
+    est_book_value_gbp_m: 4.0
+    is_academy_pure_profit: false
+    role: "core_pillar"
+    minute_load_risk: "high"
+    notes: "已续约至 2030 锁定巅峰期；防线绝对核心，几乎场场打满，疲劳风险高。"
+  - name: "Martin Odegaard"
+    position: "AM/CM"
+    age: 28
     contract_expiry: "2028-06-30"
-    est_weekly_wage_gbp: 120000
-    est_book_value_gbp_m: 10.0
+    est_weekly_wage_gbp: 240000
+    est_book_value_gbp_m: 6.0
+    is_academy_pure_profit: false
+    role: "core_pillar"
+    minute_load_risk: "high"
+    notes: "队长与前场组织核心，合同剩 18 个月，是 2027 年核心续约头号目标。"
+  - name: "Bruno Guimaraes"
+    position: "CM/DM"
+    age: 29
+    contract_expiry: "2030-06-30"
+    est_weekly_wage_gbp: 220000
+    est_book_value_gbp_m: 65.0
+    is_academy_pure_profit: false
+    role: "core_pillar"
+    minute_load_risk: "high"
+    notes: "2026 夏窗 £75m 重磅加盟，中场控场核心，目前队内未摊完转会费最高。"
+  - name: "Viktor Gyokeres"
+    position: "CF"
+    age: 28
+    contract_expiry: "2030-06-30"
+    est_weekly_wage_gbp: 190000
+    est_book_value_gbp_m: 46.0
+    is_academy_pure_profit: false
+    role: "core_pillar"
+    minute_load_risk: "high"
+    notes: "上赛季英超夺冠头号射手，中锋支点，连续双赛期间需防止体能透支。"
+  - name: "Gabriel Magalhaes"
+    position: "CB"
+    age: 29
+    contract_expiry: "2029-06-30"
+    est_weekly_wage_gbp: 185000
+    est_book_value_gbp_m: 6.0
+    is_academy_pure_profit: false
+    role: "core_pillar"
+    minute_load_risk: "high"
+    notes: "已续约至 2029，中卫搭档与定位球头号得分点，出勤率极高。"
+  - name: "Eberechi Eze"
+    position: "AM/LW"
+    age: 28
+    contract_expiry: "2030-06-30"
+    est_weekly_wage_gbp: 170000
+    est_book_value_gbp_m: 48.0
     is_academy_pure_profit: false
     role: "core_starter"
-    minute_load_risk: "low"
-    notes: "一号门将位置稳固，二门储备与本土名额是夏窗常规微调项。"
+    minute_load_risk: "medium"
+    notes: "前场持球突破手，马丁内利与特罗萨德离队后常客串左边锋。"
+  - name: "Martin Zubimendi"
+    position: "DM"
+    age: 27
+    contract_expiry: "2030-06-30"
+    est_weekly_wage_gbp: 150000
+    est_book_value_gbp_m: 42.0
+    is_academy_pure_profit: false
+    role: "core_starter"
+    minute_load_risk: "high"
+    notes: "后腰出球节拍器，2025/26 夺冠核心拼图，出场密度高。"
   - name: "Jurrien Timber"
     position: "RB/LB/CB"
     age: 25
-    contract_expiry: "2028-06-30"
-    est_weekly_wage_gbp: 90000
+    contract_expiry: "2030-06-30"
+    est_weekly_wage_gbp: 150000
     est_book_value_gbp_m: 11.5
     is_academy_pure_profit: false
     role: "core_starter"
     minute_load_risk: "high"
-    notes: "后防多面手核心，重伤复出后出场密度高，需与本怀特/卡拉菲奥里分担负荷。"
+    notes: "已签新长约；左右边卫通吃，出场密度高，需与本·怀特合理轮换。"
   - name: "Ben White"
     position: "RB/CB"
     age: 29
@@ -133,7 +162,47 @@ squad:
     is_academy_pure_profit: false
     role: "core_starter"
     minute_load_risk: "medium"
-    notes: "右路战术默契度极高，伤病恢复节奏直接影响廷贝尔负荷。"
+    notes: "合同剩 18 个月（含续约选项），与廷贝尔分担右路防线体能消耗。"
+  - name: "Ezri Konsa"
+    position: "CB/RB"
+    age: 29
+    contract_expiry: "2030-06-30"
+    est_weekly_wage_gbp: 140000
+    est_book_value_gbp_m: 44.0
+    is_academy_pure_profit: false
+    role: "rotation_key"
+    minute_load_risk: "medium"
+    notes: "2026 夏窗 £51m+£4m 加盟，增强右中卫与右后卫阵容厚度。"
+  - name: "Mikel Merino"
+    position: "CM"
+    age: 30
+    contract_expiry: "2028-06-30"
+    est_weekly_wage_gbp: 130000
+    est_book_value_gbp_m: 13.5
+    is_academy_pure_profit: false
+    role: "exit_candidate"
+    minute_load_risk: "low"
+    notes: "合同剩 18 个月；中场已有赖斯、吉马良斯、苏比门迪，是夏窗腾出薪资的潜在评估对象。"
+  - name: "Piero Hincapie"
+    position: "LB/CB"
+    age: 24
+    contract_expiry: "2032-06-30"
+    est_weekly_wage_gbp: 125000
+    est_book_value_gbp_m: 38.0
+    is_academy_pure_profit: false
+    role: "core_starter"
+    minute_load_risk: "medium"
+    notes: "2026 年 12 月刚完成续约至 2032，左路防线长期核心主力。"
+  - name: "David Raya"
+    position: "GK"
+    age: 31
+    contract_expiry: "2028-06-30"
+    est_weekly_wage_gbp: 120000
+    est_book_value_gbp_m: 10.0
+    is_academy_pure_profit: false
+    role: "core_starter"
+    minute_load_risk: "low"
+    notes: "主力一号门将，合同剩 18 个月，预计平稳续约。"
   - name: "Riccardo Calafiori"
     position: "LB/CB"
     age: 24
@@ -143,57 +212,37 @@ squad:
     is_academy_pure_profit: false
     role: "rotation_key"
     minute_load_risk: "medium"
-    notes: "左路推进战术棋子，出勤连续性是观察重点。"
-  - name: "Mikel Merino"
-    position: "CM"
-    age: 30
-    contract_expiry: "2028-06-30"
-    est_weekly_wage_gbp: 130000
-    est_book_value_gbp_m: 13.5
+    notes: "左路前插推进棋子，与因卡皮耶轮换保持稳定出勤。"
+  - name: "Noni Madueke"
+    position: "RW/LW"
+    age: 24
+    contract_expiry: "2030-06-30"
+    est_weekly_wage_gbp: 120000
+    est_book_value_gbp_m: 36.0
     is_academy_pure_profit: false
     role: "rotation_key"
-    minute_load_risk: "low"
-    notes: "对抗与制空型中场轮换，合同至 32 岁节点。"
-  - name: "Gabriel Martinelli"
-    position: "LW"
-    age: 25
-    contract_expiry: "2027-06-30"
-    est_weekly_wage_gbp: 180000
-    est_book_value_gbp_m: 1.0
-    is_academy_pure_profit: false
-    role: "decision_gate"
     minute_load_risk: "medium"
-    notes: "2027 到期（含俱乐部 +1 选项），左边锋升级传闻背景下的关键续约或高溢价变现分水岭。"
-  - name: "Leandro Trossard"
-    position: "LW/CF"
+    notes: "边路重要轮换，萨卡养伤与复出过渡期承担关键右路突破任务。"
+  - name: "Kepa Arrizabalaga"
+    position: "GK"
     age: 32
-    contract_expiry: "2027-06-30"
-    est_weekly_wage_gbp: 140000
+    contract_expiry: "2028-06-30"
+    est_weekly_wage_gbp: 75000
     est_book_value_gbp_m: 3.0
     is_academy_pure_profit: false
+    role: "exit_candidate"
+    minute_load_risk: "low"
+    notes: "杯赛经验型门将，合同 2028 到期，夏窗可按门将梯度灵活评估去留。"
+  - name: "Christos Tzolis"
+    position: "LW"
+    age: 24
+    contract_expiry: "2031-06-30"
+    est_weekly_wage_gbp: 75000
+    est_book_value_gbp_m: 30.0
+    is_academy_pure_profit: false
     role: "rotation_key"
     minute_load_risk: "low"
-    notes: "高效终结轮换，年龄与合同尾期意味着未来 1-2 个窗口需规划年轻边路接班人。"
-  - name: "Gabriel Jesus"
-    position: "CF/RW"
-    age: 29
-    contract_expiry: "2027-06-30"
-    est_weekly_wage_gbp: 265000
-    est_book_value_gbp_m: 9.0
-    is_academy_pure_profit: false
-    role: "exit_candidate"
-    minute_load_risk: "medium"
-    notes: "高周薪（£265k）+ 合同进入尾期 + 伤病史，是腾挪薪资总额（SCR）以引进新前锋/边锋的核心潜在出清点。"
-  - name: "Ethan Nwaneri"
-    position: "AM/RW"
-    age: 19
-    contract_expiry: "2030-06-30"
-    est_weekly_wage_gbp: 65000
-    est_book_value_gbp_m: 0.0
-    is_academy_pure_profit: true
-    role: "rising_core"
-    minute_load_risk: "low"
-    notes: "Hale End 核心资产（非卖品），内部消化厄德高与萨卡轮换时间、节省引援预算的头号战术筹码。"
+    notes: "2026 夏窗 £34m 从布鲁日加盟，填补马丁内利与特罗萨德离队后的左路轮换空缺。"
   - name: "Myles Lewis-Skelly"
     position: "LB/DM"
     age: 20
@@ -202,5 +251,45 @@ squad:
     est_book_value_gbp_m: 0.0
     is_academy_pure_profit: true
     role: "rising_core"
+    minute_load_risk: "medium"
+    notes: "自家青训非卖品，左后卫与后腰双位置能力有效减轻左路引援压力。"
+  - name: "Ethan Nwaneri"
+    position: "AM/RW"
+    age: 19
+    contract_expiry: "2030-06-30"
+    est_weekly_wage_gbp: 65000
+    est_book_value_gbp_m: 0.0
+    is_academy_pure_profit: true
+    role: "on_loan"
     minute_load_risk: "low"
-    notes: "Hale End 核心资产（非卖品），内收左后卫与后腰双位置能力直接降低左路外购紧迫度。"
+    notes: "自家青训非卖品，2026/27 外租多特蒙德练级，合同至 2030，冬窗存在提前召回讨论。"
+  - name: "Illan Meslier"
+    position: "GK"
+    age: 26
+    contract_expiry: "2030-06-30"
+    est_weekly_wage_gbp: 60000
+    est_book_value_gbp_m: 8.0
+    is_academy_pure_profit: false
+    role: "rotation_key"
+    minute_load_risk: "low"
+    notes: "2026 夏窗引进的门将储备，为后续二门换代留出空间。"
+  - name: "Cristhian Mosquera"
+    position: "CB"
+    age: 22
+    contract_expiry: "2030-06-30"
+    est_weekly_wage_gbp: 55000
+    est_book_value_gbp_m: 12.0
+    is_academy_pure_profit: false
+    role: "rising_core"
+    minute_load_risk: "low"
+    notes: "年轻中卫潜力股，阿尔特塔已明确表态冬窗留队培养。"
+  - name: "Max Dowman"
+    position: "AM/RW"
+    age: 16
+    contract_expiry: "2029-06-30"
+    est_weekly_wage_gbp: 15000
+    est_book_value_gbp_m: 0.0
+    is_academy_pure_profit: true
+    role: "rising_core"
+    minute_load_risk: "low"
+    notes: "自家青训超新星，杯赛与密集赛程逐步进入一线队轮换。"

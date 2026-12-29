@@ -216,6 +216,16 @@ class IntelDatabase:
                     )
 
             # 2. Squad contract & amortization table
+            if overwrite:
+                current_names = [p.name for p in baseline.squad]
+                if current_names:
+                    placeholders = ",".join("?" for _ in current_names)
+                    conn.execute(
+                        f"DELETE FROM baseline_squad WHERE name NOT IN ({placeholders})",
+                        current_names,
+                    )
+                else:
+                    conn.execute("DELETE FROM baseline_squad")
             sql_squad = (
                 "INSERT OR REPLACE INTO baseline_squad "
                 if overwrite

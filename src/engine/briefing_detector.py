@@ -53,8 +53,8 @@ def detect_coordinated_briefings(
                 distinct_sources=distinct_sources[:5],
                 highest_tier=best_tier,
                 interpretation=(
-                    f"近 7 日共 {len(distinct_sources)} 个独立可靠信源（最高 {best_tier}）同步提及 {topic}，"
-                    "高度符合俱乐部或经纪人定向吹风/议程预热特征。"
+                    f"近 7 天有 {len(distinct_sources)} 家靠谱媒体（最高 {best_tier}）不约而同提到 {topic}，"
+                    "往往意味着俱乐部或经纪人在释放口风试探市场。"
                 ),
                 sample_urls=sample_urls,
             )
