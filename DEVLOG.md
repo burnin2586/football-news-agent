@@ -65,3 +65,19 @@
   - Python 侧新增 `upload_snapshot_to_r2()`（纯 `httpx` PUT Cloudflare R2 REST API，写入 `auto-news-digest/arsenal-intel/snapshot.json` 与每日归档），并将 `.github/workflows/daily_digest.yml` 切换为独立仓库模式（含 `actions/cache` 持久化 SQLite 历史轨迹）。
   - `mywebsite` 侧新增 `lib/footballIntelTypes.ts`、`lib/footballIntelStore.ts`（复用现有 `AUTO_NEWS_DIGEST` R2 绑定 + 本地 `data/football-intel/snapshot.json` 兜底）、原生浅色编辑风格组件 `components/FootballIntelClient.tsx` 及动态路由 `app/projects/football-news-agent/page.tsx`，同步点亮 `data/projects.ts` 03 号卡片与 `sitemap.ts`（11/11 pytest + ESLint 0 error + Next.js 15 production build 全部通过）。
 
+---
+
+## 2026-12-30 | v2.2 升级：接入零 Key 三源专业球员数据层（FPL + ESPN 四线 + Transfermarkt JSON）
+
+### 实测排雷与数据源定型
+- 针对 2026/27 赛季阿森纳一线队逐源探针实测，直接淘汰已失效或高维护风险方案：Understat 2026 赛季页面与 XHR 返回错误页；FotMob 直接 API 返回 404 且移除 `__NEXT_DATA__`；Transfermarkt 普通 HTML 触发 202 AWS WAF。
+- 最终落地纯 `httpx`、零 API Key、零新增第三方依赖的三源互补组合：
+  1. **英超官方 FPL API（`bootstrap-static/`）**：全量 109 字段覆盖英超出场分钟、首发、每 90 分钟 `xG/xA/xGI/xGC`、防守贡献（`defensive_contribution_per_90`、抢断/夺回球权/解围封堵）与官方伤病复出预期。
+  2. **ESPN 公开 JSON 接口（`site.api.espn.com`）**：覆盖英超、欧冠、足总杯、联赛杯四线赛程，通过单场 `summary` 换人时间戳精准计算欧冠与杯赛分钟，并按 `event_id` 持久化缓存至 SQLite `espn_match_cache`（仅增量拉取新完赛场次）。
+  3. **Transfermarkt 内部 JSON 接口（`tmapi-alpha.transfermarkt.technology`）**：两次请求（`/club/11/squad` + 批量 `/players?ids[]=`）每周低频拉取德转身价、历史最高/涨跌幅、合同到期日与最近续约时间，并自动与 `baseline.yaml` 比对生成 `baseline_proposals`。
+
+### 架构与可视化落地
+- **后端与状态库**：新增 `src/collectors/player_stats.py`、`PlayerMetricsRecord`/`PlayerStatsSyncMeta` 模型、SQLite `player_metrics` 与 `espn_match_cache` 表，以及独立 CLI `sync-players` 与 API `/api/players`、`/api/players/sync`。支持单源 403/超时的断点兜底（保留上次本地快照）。
+- **实测纠偏价值**：首轮联机同步匹配 25/25 球员并缓存 26 场四线正式比赛，直接识别出加布里埃尔（2205'）、厄德高（1894'）、赖斯（1886'）为真实高负荷核心，同时修正了仅看英超误判约克雷斯（英超 338' + 欧冠 415' + 杯赛 195' = 948'）的偏差，并自动生成 4 条合同到期日差异提案（萨卡、廷贝尔、埃泽、梅利耶）待人工审阅。
+- **双端图表升级**：在本地 `templates/dashboard.html` 与 `lyuboning.com` 的 `components/FootballIntelClient.tsx` 同步新增两张浅色图表（四线出场负荷堆叠条形图 + 周薪与每 90 分钟进攻/防守产出散点图），并在一线队总表补齐四线分钟、本季产出、德转身价与官方伤停提示。
+

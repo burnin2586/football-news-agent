@@ -231,6 +231,83 @@ class FixtureLoadSnapshot(BaseModel):
     upcoming_fixtures: list[FixtureItem] = Field(default_factory=list)
 
 
+class PlayerMetricsRecord(BaseModel):
+    name: str
+    fpl_id: int | None = None
+    tm_id: str | None = None
+    espn_id: str | None = None
+    shirt_number: int | None = None
+    position_primary: str = ""
+    position_secondary: str = ""
+    preferred_foot: str = ""
+    height_cm: int | None = None
+    age: int | None = None
+
+    # Four-competition workload (EPL + UCL + FA Cup + Carabao Cup)
+    pl_minutes: int = 0
+    pl_starts: int = 0
+    ucl_minutes: int = 0
+    ucl_starts: int = 0
+    cup_minutes: int = 0
+    cup_starts: int = 0
+    total_minutes: int = 0
+    total_starts: int = 0
+    recent_30d_minutes: int = 0
+
+    # Performance & advanced per-90 stats (FPL official + ESPN all-comp)
+    pl_goals: int = 0
+    pl_assists: int = 0
+    all_comp_goals: int = 0
+    all_comp_assists: int = 0
+    xg: float = 0.0
+    xa: float = 0.0
+    xgi: float = 0.0
+    xg_per_90: float = 0.0
+    xa_per_90: float = 0.0
+    xgi_per_90: float = 0.0
+    xgc_per_90: float = 0.0
+    defensive_contrib_per_90: float = 0.0
+    tackles: int = 0
+    recoveries: int = 0
+    cbi: int = 0
+    clean_sheets: int = 0
+    fpl_form: float = 0.0
+    ict_index: float = 0.0
+
+    # Availability & official injury feed (FPL)
+    availability_status: str = "a"
+    chance_of_playing_pct: int | None = None
+    injury_news: str = ""
+
+    # Transfermarkt asset & contract verification
+    tm_market_value_eur_m: float | None = None
+    tm_prev_market_value_eur_m: float | None = None
+    tm_market_value_delta_pct: float | None = None
+    tm_peak_market_value_eur_m: float | None = None
+    tm_contract_expiry: str = ""
+    tm_last_renewal: str = ""
+    tm_profile_url: str = ""
+    portrait_url: str = ""
+
+    # Quantitative workload score
+    load_score: int = 0
+    computed_load_risk: Literal["high", "medium", "low"] = "low"
+    sources: list[str] = Field(default_factory=list)
+    updated_at: str = ""
+
+
+class PlayerStatsSyncMeta(BaseModel):
+    last_sync_at: str = ""
+    last_tm_sync_at: str = ""
+    fpl_ok: bool = False
+    espn_ok: bool = False
+    tm_ok: bool = False
+    matched_players: int = 0
+    espn_cached_matches: int = 0
+    reconciliation_proposals_created: int = 0
+    warnings: list[str] = Field(default_factory=list)
+
+
 # --- Hypothesis, History, Resolution & Report Models --------------------------
 
 

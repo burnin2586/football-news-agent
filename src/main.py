@@ -11,6 +11,7 @@ import uvicorn
 from dotenv import load_dotenv
 
 from src.collectors.football_data import collect_football_data_snapshot
+from src.collectors.player_stats import collect_player_metrics_bundle
 from src.collectors.reddit import collect_reddit_for_club
 from src.collectors.rss import collect_rss_for_club
 from src.collectors.x_api import collect_x_for_clubs
@@ -50,12 +51,65 @@ def ensure_initialized_db(
     return db
 
 
+def run_sync_players(
+    db: IntelDatabase | None = None,
+    force_tm_refresh: bool = False,
+    now: datetime | None = None,
+) -> tuple[dict, list[RawNewsItem]]:
+    """Sync 3-source Arsenal player stats (FPL + ESPN 4-comp + Transfermarkt JSON) into SQLite."""
+    intel_db = db or ensure_initialized_db()
+    squad = intel_db.list_squad()
+    existing_metrics = intel_db.get_player_metrics_map()
+    cached_espn = intel_db.load_espn_match_cache()
+    prev_meta = intel_db.get_player_stats_meta()
+
+    merged, new_espn, proposals, perf_signals, meta = collect_player_metrics_bundle(
+        squad=squad,
+        existing_metrics=existing_metrics,
+        cached_espn_matches=cached_espn,
+        last_tm_sync_at=prev_meta.last_tm_sync_at if prev_meta else "",
+        force_tm_refresh=force_tm_refresh,
+        now=now,
+    )
+    intel_db.upsert_player_metrics(merged)
+    intel_db.save_espn_match_cache(new_espn)
+
+    added_proposals = 0
+    for prop in proposals:
+        if intel_db.add_baseline_proposal(
+            target_type=prop["target_type"],
+            target_key=prop["target_key"],
+            proposed_change=prop["proposed_change"],
+            evidence_url=prop["evidence_url"],
+            evidence_title=prop["evidence_title"],
+        ):
+            added_proposals += 1
+
+    meta = meta.model_copy(update={"reconciliation_proposals_created": added_proposals})
+    intel_db.save_player_stats_meta(meta)
+
+    return (
+        {
+            "fpl_ok": meta.fpl_ok,
+            "espn_ok": meta.espn_ok,
+            "tm_ok": meta.tm_ok,
+            "matched_players": meta.matched_players,
+            "espn_cached_matches": meta.espn_cached_matches,
+            "new_espn_matches": len(new_espn),
+            "reconciliation_proposals_created": added_proposals,
+            "warnings": meta.warnings,
+        },
+        perf_signals,
+    )
+
+
 def run_ingest_and_infer(
     db: IntelDatabase | None = None,
     config_path: Path = DEFAULT_CONFIG_PATH,
     disable_x: bool = False,
     lookback_hours: int | None = None,
     fixture_path: Path | None = None,
+    skip_player_stats: bool = False,
 ) -> dict:
     """Ingest 5-dimension signals into SQLite and run hypothesis inference."""
     load_dotenv(PROJECT_ROOT / ".env")
@@ -92,6 +146,11 @@ def run_ingest_and_infer(
         intel_db.save_fixture_snapshot(snap)
         raw_items.extend(fd_items)
         warnings.extend(fd_warns)
+
+        if not skip_player_stats:
+            ps_summary, ps_signals = run_sync_players(db=intel_db, now=now_utc)
+            raw_items.extend(ps_signals)
+            warnings.extend(ps_summary["warnings"])
 
         if not disable_x:
             x_items, x_warns, x_enabled = collect_x_for_clubs([arsenal], app_cfg.settings)
@@ -191,6 +250,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_exp.add_argument("--upload-r2", action="store_true", help="Upload snapshot.json directly to Cloudflare R2 bucket.")
     p_exp.add_argument("--r2-prefix", type=str, default="arsenal-intel", help="R2 object key prefix (default: arsenal-intel).")
 
+    # 6. sync-players
+    p_ply = sub.add_parser("sync-players", help="Sync 3-source Arsenal player stats (FPL + ESPN 4-comp + Transfermarkt JSON).")
+    p_ply.add_argument("--force-tm", action="store_true", help="Force refresh Transfermarkt squad/contract/market-value data.")
+
     return parser
 
 
@@ -249,6 +312,18 @@ def main(argv: list[str] | None = None) -> int:
             uploaded = upload_snapshot_to_r2(snap_path, prefix=args.r2_prefix)
             for key in uploaded:
                 print(f"[OK] 快照已上传 Cloudflare R2 -> {key}")
+        return 0
+
+    if cmd == "sync-players":
+        db = ensure_initialized_db()
+        summary, _ = run_sync_players(db=db, force_tm_refresh=getattr(args, "force_tm", False))
+        print(
+            f"[OK] 三源球员数据同步完成 | FPL={summary['fpl_ok']} ESPN={summary['espn_ok']} TM={summary['tm_ok']} | "
+            f"匹配 {summary['matched_players']} 人 | ESPN 缓存 {summary['espn_cached_matches']} 场 "
+            f"(新增 {summary['new_espn_matches']} 场) | 新增账本对账提案 {summary['reconciliation_proposals_created']} 条"
+        )
+        for w in summary["warnings"]:
+            print(f"  [!] {w}")
         return 0
 
     return 0

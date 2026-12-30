@@ -194,9 +194,10 @@ def run_hypothesis_inference(
     squad = db.list_squad()
     financials = db.get_financial_baseline()
     fixture_snap = db.get_fixture_snapshot()
+    player_metrics = db.get_player_metrics_map()
 
     briefings = detect_coordinated_briefings(signals_7d)
-    alerts = evaluate_baseline_alerts(squad, financials, fixture_snap)
+    alerts = evaluate_baseline_alerts(squad, financials, fixture_snap, player_metrics=player_metrics)
     _extract_rule_proposals(signals_7d, squad, db)
 
     # Always run deterministic evidence linker first so evidence table is populated & reproducible
@@ -331,11 +332,12 @@ def generate_strategic_report(
     management = db.get_management_baseline()
     fixture_snap = db.get_fixture_snapshot()
     squad = db.list_squad()
+    player_metrics = db.get_player_metrics_map()
     hypotheses = db.list_hypotheses(include_evidence=True)
     signals_7d = db.list_signals(days=7, limit=60)
     dim_counts = db.count_signals_by_dimension(days=7)
     briefings = detect_coordinated_briefings(signals_7d)
-    alerts = evaluate_baseline_alerts(squad, financials, fixture_snap)
+    alerts = evaluate_baseline_alerts(squad, financials, fixture_snap, player_metrics=player_metrics)
 
     top_hyps = hypotheses[:3]
     default_exec_summary = (

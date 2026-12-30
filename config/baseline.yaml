@@ -46,13 +46,13 @@ squad:
   - name: "Bukayo Saka"
     position: "RW"
     age: 25
-    contract_expiry: "2031-06-30"
+    contract_expiry: "2030-06-30"
     est_weekly_wage_gbp: 300000
     est_book_value_gbp_m: 0.0
     is_academy_pure_profit: true
     role: "core_pillar"
     minute_load_risk: "high"
-    notes: "2026 年 2 月已续顶薪长约至 2031；刚伤愈复出，近期需严控上场时间避免拉伤复发。"
+    notes: "2026 年 2 月已续顶薪长约至 2030；刚伤愈复出，近期需严控上场时间避免拉伤复发。"
   - name: "Declan Rice"
     position: "CM/DM"
     age: 27
@@ -126,7 +126,7 @@ squad:
   - name: "Eberechi Eze"
     position: "AM/LW"
     age: 28
-    contract_expiry: "2030-06-30"
+    contract_expiry: "2029-06-30"
     est_weekly_wage_gbp: 170000
     est_book_value_gbp_m: 48.0
     is_academy_pure_profit: false
@@ -146,7 +146,7 @@ squad:
   - name: "Jurrien Timber"
     position: "RB/LB/CB"
     age: 25
-    contract_expiry: "2030-06-30"
+    contract_expiry: "2031-06-30"
     est_weekly_wage_gbp: 150000
     est_book_value_gbp_m: 11.5
     is_academy_pure_profit: false
@@ -266,7 +266,7 @@ squad:
   - name: "Illan Meslier"
     position: "GK"
     age: 26
-    contract_expiry: "2030-06-30"
+    contract_expiry: "2028-06-30"
     est_weekly_wage_gbp: 60000
     est_book_value_gbp_m: 8.0
     is_academy_pure_profit: false

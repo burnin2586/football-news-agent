@@ -1,8 +1,8 @@
 # Arsenal Strategic Intelligence Platform - SPEC (v2.1)
 
 - **项目目录**：`projects/football_news_agent/`
-- **版本演进**：2026-12-13 立项 v1 每日新闻邮件 -> 2026-12-27 重构为 v2 五维情报平台 -> 2026-12-27 升级为 **v2.1 自用 + `lyuboning.com` 公开作品集样板版**
-- **状态**：v2.1 升级实现中
+- **版本演进**：2026-12-13 立项 v1 每日新闻邮件 -> 2026-12-27 重构为 v2 五维情报平台 -> 2026-12-27 升级为 v2.1 公开作品集样板版 -> 2026-12-30 升级为 **v2.2 三源专业球员数据层**
+- **状态**：v2.2 落地完成
 - **形态定位**：**「本地写 + 公网只读静态快照」双模式架构**。本地运行 `FastAPI` + `SQLite` 完整读写工作台（情报采集、手动投喂、账本审批、命题结算）；通过 `export-static` 一键导出零风险纯静态站（`dist/index.html + dist/snapshot.json`），内置纯前端可交互 SCR/PSR 财务沙盘与中/英一键切换，零运维成本直挂 `arsenal.lyuboning.com`。
 
 ---
@@ -31,7 +31,10 @@
 2. **稳定阿森纳社区信源 + 手动投喂箱**：弱化对限流严重的未认证 Reddit 接口依赖，引入 **Arseblog / Arsecast**、**Arsenal Vision Podcast**、**Cannon Stats** 与 **AST** 公开 RSS 作为社区与深度观察信源；同时在工作台内置**手动 OSINT 投喂箱（`POST /api/signals/manual`）**，支持粘贴 Swiss Ramble 长文、核心 X 推文或高赞 `r/Gunners` 讨论链接/摘要，一键归类入库并触发推演重算。
 1. **金融维度（`finance`）**：阿森纳控股（Companies House）财报节点、Swiss Ramble / Kieran Maguire / The Athletic 足球财务分析、PSR/SCR 规则动态、商业赞助与欧冠奖金测算。
 2. **管理与人事维度（`management`）**：KSE、体育总监 Andrea Berta、教练组/医疗/青训主管人事变动，以及球员续约谈判进展。
-3. **球队战绩与阵容负荷（`performance`）**：对接 `football-data.org` 免费结构化赛事接口（英超与欧冠赛果、积分排名、未来 5 场赛程密度与间隔天数，未配 Key 时自动由赛报与发布会 RSS 降级提取），叠加伤病时间表与阿尔特塔发布会伤情通报。
+3. **球队战绩与阵容负荷（`performance`）**：对接 `football-data.org` 免费结构化赛事接口（英超与欧冠赛果、积分排名、未来 5 场赛程密度与间隔天数），并叠加**零 Key 三源专业球员数据采集器（`src/collectors/player_stats.py`）**：
+   - **英超官方 FPL API**：拉取全队英超出场分钟、首发次数、每 90 分钟 `xG/xA/xGI/xGC`、防守贡献（`defensive_contribution_per_90`、抢断、夺回球权、解围拦截封堵）以及官方伤病状态与复出预期。
+   - **ESPN 公开 JSON 接口**：覆盖英超、欧冠、足总杯、联赛杯四线赛程，按单场 `event_id` 增量缓存至 SQLite `espn_match_cache`，结合换人时间精准累加全赛事出场分钟与近 30 天负荷。
+   - **Transfermarkt 内部 JSON 接口（`tmapi-alpha`）**：每 7 天低频批量同步一线队注册名单、官方合同到期日、续约日期与德转身价涨跌幅；自动与 `baseline.yaml` 比对，有出入即生成 `baseline_proposals` 待人工审批，绝不静默篡改底表。
 4. **舆论与放风轨迹（`media`）**：追踪 Ornstein、Mokbel、Charles Watts、James McNicholas、Amy Lawrence、Simon Collings、Romano、Arseblog 等白名单信源（RSS + 可选按量 X API）。内置**协同放风检测器（Briefing Detector）**：当 7 天内 2 位及以上 Tier 1/2 记者围绕同一目标或议题密集发声时，自动标记为疑似俱乐部/经纪人主动吹风信号。
 5. **社区情绪与结构性诉求（`community`）**：采集 `r/Gunners` 与阿森纳球迷信托（AST）/核心球迷专栏议题，区分「赛后 24 小时情绪波动」与「持续多周的结构性共识诉求」，并在推演引擎中按管理层真实敏感度赋权。
 
@@ -51,7 +54,7 @@
   4. **五维情报流、放风雷达与手动投喂箱**：按五维与可信度筛选，高亮协同放风簇，本地模式支持直接粘贴外部 OSINT 线索一键入库。
   5. **金融与阵容合同账本 & 周期战略研报舱**：24 个月合同红线表、提案审批流及历史研报阅览/发信。
 - **只读静态站导出（`export-static`）**：生成 `dist/index.html` 与 `dist/snapshot.json`，自动隐藏所有写操作按钮，保留完整只读浏览、中/英切换与纯前端交互式 SCR 沙盘，零服务器运维直挂 `arsenal.lyuboning.com`。
-- **CLI 子命令**：`init-db` / `ingest` / `report` / `serve` / `export-static`。
+- **CLI 子命令**：`init-db` / `ingest` / `sync-players` / `report` / `serve` / `export-static`。
 
 ---
 

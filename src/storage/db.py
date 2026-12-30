@@ -20,6 +20,8 @@ from src.models import (
     HypothesisRecord,
     HypothesisSeed,
     ManagementBaseline,
+    PlayerMetricsRecord,
+    PlayerStatsSyncMeta,
     RawNewsItem,
     SquadPlayer,
     StoredSignal,
@@ -152,6 +154,21 @@ CREATE TABLE IF NOT EXISTS strategic_reports (
     markdown_body TEXT NOT NULL,
     html_body TEXT NOT NULL,
     created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS player_metrics (
+    name TEXT PRIMARY KEY,
+    metrics_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS espn_match_cache (
+    event_id TEXT PRIMARY KEY,
+    league_slug TEXT NOT NULL,
+    match_date TEXT NOT NULL,
+    match_name TEXT NOT NULL,
+    roster_json TEXT NOT NULL,
+    fetched_at TEXT NOT NULL
 );
 """
 
@@ -438,6 +455,75 @@ class IntelDatabase:
         with self.connect() as conn:
             row = conn.execute("SELECT value_json FROM baseline_meta WHERE key = 'fixture_snapshot'").fetchone()
         return FixtureLoadSnapshot.model_validate_json(row["value_json"]) if row else None
+
+    def save_player_stats_meta(self, meta: PlayerStatsSyncMeta) -> None:
+        now_iso = datetime.now(timezone.utc).isoformat()
+        with self.connect() as conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO baseline_meta (key, value_json, updated_at) VALUES ('player_stats_meta', ?, ?)",
+                (meta.model_dump_json(), now_iso),
+            )
+
+    def get_player_stats_meta(self) -> PlayerStatsSyncMeta | None:
+        with self.connect() as conn:
+            row = conn.execute("SELECT value_json FROM baseline_meta WHERE key = 'player_stats_meta'").fetchone()
+        return PlayerStatsSyncMeta.model_validate_json(row["value_json"]) if row else None
+
+    def upsert_player_metrics(self, records: list[PlayerMetricsRecord]) -> None:
+        now_iso = datetime.now(timezone.utc).isoformat()
+        with self.connect() as conn:
+            for rec in records:
+                conn.execute(
+                    "INSERT OR REPLACE INTO player_metrics (name, metrics_json, updated_at) VALUES (?, ?, ?)",
+                    (rec.name, rec.model_dump_json(), rec.updated_at or now_iso),
+                )
+
+    def list_player_metrics(self) -> list[PlayerMetricsRecord]:
+        with self.connect() as conn:
+            rows = conn.execute("SELECT metrics_json FROM player_metrics").fetchall()
+        records = [PlayerMetricsRecord.model_validate_json(r["metrics_json"]) for r in rows]
+        records.sort(key=lambda m: (-m.total_minutes, m.name))
+        return records
+
+    def get_player_metrics_map(self) -> dict[str, PlayerMetricsRecord]:
+        return {m.name: m for m in self.list_player_metrics()}
+
+    def save_espn_match_cache(self, matches: dict[str, dict]) -> None:
+        if not matches:
+            return
+        now_iso = datetime.now(timezone.utc).isoformat()
+        with self.connect() as conn:
+            for ev_id, rec in matches.items():
+                conn.execute(
+                    """
+                    INSERT OR REPLACE INTO espn_match_cache
+                    (event_id, league_slug, match_date, match_name, roster_json, fetched_at)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        str(ev_id),
+                        str(rec.get("league_slug") or ""),
+                        str(rec.get("match_date") or ""),
+                        str(rec.get("match_name") or ""),
+                        json.dumps(rec.get("roster") or [], ensure_ascii=False),
+                        str(rec.get("fetched_at") or now_iso),
+                    ),
+                )
+
+    def load_espn_match_cache(self) -> dict[str, dict]:
+        with self.connect() as conn:
+            rows = conn.execute("SELECT * FROM espn_match_cache").fetchall()
+        out: dict[str, dict] = {}
+        for r in rows:
+            out[str(r["event_id"])] = {
+                "event_id": str(r["event_id"]),
+                "league_slug": r["league_slug"],
+                "match_date": r["match_date"],
+                "match_name": r["match_name"],
+                "roster": json.loads(r["roster_json"] or "[]"),
+                "fetched_at": r["fetched_at"],
+            }
+        return out
 
     def list_squad(self) -> list[SquadPlayer]:
         with self.connect() as conn:

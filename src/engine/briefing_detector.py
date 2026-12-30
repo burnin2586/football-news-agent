@@ -8,6 +8,7 @@ from src.models import (
     BriefingCluster,
     FinancialBaseline,
     FixtureLoadSnapshot,
+    PlayerMetricsRecord,
     SquadPlayer,
     StoredSignal,
     TierLevel,
@@ -69,19 +70,33 @@ def evaluate_baseline_alerts(
     financials: FinancialBaseline | None,
     fixture_snapshot: FixtureLoadSnapshot | None = None,
     ref_date: date | None = None,
+    player_metrics: dict[str, PlayerMetricsRecord] | None = None,
 ) -> dict:
     today = ref_date or date.today()
+    metrics_map = player_metrics or {}
     urgent_core_renewals: list[dict] = []
     monetization_candidates: list[dict] = []
     pure_profit_assets: list[str] = []
     high_load_starters: list[str] = []
+    injured_players: list[dict] = []
 
     for p in squad:
         months = p.months_remaining(today)
+        m = metrics_map.get(p.name)
+        effective_load = m.computed_load_risk if (m and m.sources) else p.minute_load_risk
         if p.is_academy_pure_profit:
             pure_profit_assets.append(p.name)
-        if p.minute_load_risk == "high":
+        if effective_load == "high":
             high_load_starters.append(p.name)
+        if m and m.availability_status in ("i", "d") and m.injury_news:
+            injured_players.append(
+                {
+                    "name": p.name,
+                    "status": m.availability_status,
+                    "chance_of_playing_pct": m.chance_of_playing_pct,
+                    "news": m.injury_news,
+                }
+            )
 
         if months <= 24:
             entry = {
@@ -109,5 +124,6 @@ def evaluate_baseline_alerts(
         "monetization_candidates": monetization_candidates,
         "pure_profit_assets": pure_profit_assets,
         "high_load_starters": high_load_starters,
+        "injured_players": injured_players,
         "fixture_congestion": congestion,
     }

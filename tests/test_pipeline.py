@@ -536,3 +536,305 @@ def test_r2_snapshot_uploader_puts_latest_and_dated_archive(tmp_path: Path):
     assert uploaded[0] == "auto-news-digest/arsenal-intel/snapshot.json"
     assert uploaded[1].startswith("auto-news-digest/arsenal-intel/archive/")
     assert "accounts/acct123/r2/buckets/auto-news-digest/objects/arsenal-intel/snapshot.json" in put_urls[0]
+
+
+def test_player_stats_name_normalization_and_espn_minute_parser():
+    from src.collectors.player_stats import (
+        normalize_player_name,
+        parse_espn_match_roster,
+        resolve_canonical_name,
+    )
+
+    assert normalize_player_name("Martin Ødegaard") == "martin odegaard"
+    assert normalize_player_name("Viktor Gyökeres") == "viktor gyokeres"
+    assert normalize_player_name("Piero Hincapié") == "piero hincapie"
+    assert normalize_player_name("Gabriel Magalhães") == "gabriel magalhaes"
+
+    # Ensure unrelated players sharing a surname do NOT collide onto baseline squad members
+    assert (
+        resolve_canonical_name(
+            "Harvey White",
+            squad_lookup={"ben white": "Ben White"},
+            last_name_lookup={"white": "Ben White"},
+        )
+        == "Harvey White"
+    )
+    assert (
+        resolve_canonical_name(
+            "Quinten Timber",
+            squad_lookup={"jurrien timber": "Jurrien Timber"},
+            last_name_lookup={"timber": "Jurrien Timber"},
+        )
+        == "Quinten Timber"
+    )
+
+    summary = {
+        "rosters": [
+            {
+                "team": {"id": "359"},
+                "roster": [
+                    {
+                        "athlete": {"id": "10", "displayName": "Gabriel Magalhães"},
+                        "starter": True,
+                        "subbedIn": False,
+                        "subbedOut": False,
+                        "plays": [],
+                        "stats": [{"name": "totalGoals", "value": 1.0}],
+                    },
+                    {
+                        "athlete": {"id": "11", "displayName": "Ben White"},
+                        "starter": True,
+                        "subbedIn": False,
+                        "subbedOut": True,
+                        "plays": [{"clock": {"displayValue": "82'"}, "substitution": True}],
+                        "stats": [],
+                    },
+                    {
+                        "athlete": {"id": "12", "displayName": "Jurriën Timber"},
+                        "starter": False,
+                        "subbedIn": True,
+                        "subbedOut": False,
+                        "plays": [{"clock": {"displayValue": "82'"}, "substitution": True}],
+                        "stats": [],
+                    },
+                    {
+                        "athlete": {"id": "13", "displayName": "Illan Meslier"},
+                        "starter": False,
+                        "subbedIn": False,
+                        "subbedOut": False,
+                        "plays": [],
+                        "stats": [],
+                    },
+                ],
+            }
+        ],
+        "keyEvents": [],
+    }
+    parsed = {r["name"]: r for r in parse_espn_match_roster(summary)}
+    assert parsed["Gabriel Magalhães"]["minutes"] == 90
+    assert parsed["Gabriel Magalhães"]["goals"] == 1
+    assert parsed["Ben White"]["minutes"] == 82
+    assert parsed["Jurriën Timber"]["minutes"] == 8
+    assert parsed["Illan Meslier"]["minutes"] == 0
+
+
+def test_three_source_player_collector_reconciliation_and_fallback(tmp_path: Path):
+    from src.collectors.player_stats import collect_player_metrics_bundle
+
+    baseline = load_baseline_config()
+    now = datetime(2026, 12, 30, 8, 0, tzinfo=timezone.utc)
+
+    def mock_handler(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        if "fantasy.premierleague.com" in url:
+            return httpx.Response(
+                200,
+                json={
+                    "teams": [{"id": 1, "name": "Arsenal"}],
+                    "element_types": [
+                        {"id": 1, "singular_name_short": "GKP"},
+                        {"id": 2, "singular_name_short": "DEF"},
+                        {"id": 3, "singular_name_short": "MID"},
+                        {"id": 4, "singular_name_short": "FWD"},
+                    ],
+                    "elements": [
+                        {
+                            "id": 7,
+                            "team": 1,
+                            "first_name": "Bukayo",
+                            "second_name": "Saka",
+                            "web_name": "Saka",
+                            "element_type": 3,
+                            "minutes": 596,
+                            "starts": 7,
+                            "goals_scored": 3,
+                            "assists": 0,
+                            "clean_sheets": 3,
+                            "expected_goals": "3.63",
+                            "expected_assists": "1.20",
+                            "expected_goal_involvements": "4.83",
+                            "expected_goals_per_90": 0.55,
+                            "expected_assists_per_90": 0.18,
+                            "expected_goal_involvements_per_90": 0.73,
+                            "expected_goals_conceded_per_90": 0.60,
+                            "defensive_contribution_per_90": 6.95,
+                            "tackles": 12,
+                            "recoveries": 25,
+                            "clearances_blocks_interceptions": 9,
+                            "form": "4.2",
+                            "ict_index": "65.1",
+                            "status": "i",
+                            "chance_of_playing_next_round": 25,
+                            "news": "Thigh injury - Expected back 2 Jan",
+                        },
+                        {
+                            "id": 6,
+                            "team": 1,
+                            "first_name": "Gabriel",
+                            "second_name": "dos Santos Magalhães",
+                            "web_name": "Gabriel",
+                            "element_type": 2,
+                            "minutes": 1530,
+                            "starts": 17,
+                            "goals_scored": 2,
+                            "assists": 1,
+                            "clean_sheets": 10,
+                            "expected_goals": "2.07",
+                            "expected_assists": "0.39",
+                            "expected_goal_involvements": "2.46",
+                            "expected_goals_per_90": 0.12,
+                            "expected_assists_per_90": 0.02,
+                            "expected_goal_involvements_per_90": 0.14,
+                            "expected_goals_conceded_per_90": 0.55,
+                            "defensive_contribution_per_90": 8.35,
+                            "tackles": 20,
+                            "recoveries": 70,
+                            "clearances_blocks_interceptions": 90,
+                            "form": "6.8",
+                            "ict_index": "95.0",
+                            "status": "a",
+                            "chance_of_playing_next_round": 100,
+                            "news": "",
+                        },
+                    ],
+                },
+            )
+        if "site.api.espn.com" in url and "/schedule" in url:
+            return httpx.Response(
+                200,
+                json={
+                    "events": [
+                        {
+                            "id": "9001",
+                            "date": "2026-12-10T20:00Z",
+                            "name": "Arsenal vs Inter",
+                            "league": {"slug": "uefa.champions"},
+                            "competitions": [{"status": {"type": {"completed": True}}}],
+                        },
+                        {
+                            "id": "9002",
+                            "date": "2026-12-18T19:45Z",
+                            "name": "Arsenal vs Palace",
+                            "league": {"slug": "eng.league_cup"},
+                            "competitions": [{"status": {"type": {"completed": True}}}],
+                        },
+                    ]
+                },
+            )
+        if "site.api.espn.com" in url and "/summary" in url:
+            return httpx.Response(
+                200,
+                json={
+                    "rosters": [
+                        {
+                            "team": {"id": "359"},
+                            "roster": [
+                                {
+                                    "athlete": {"id": "100", "displayName": "Gabriel Magalhães"},
+                                    "starter": True,
+                                    "subbedIn": False,
+                                    "subbedOut": False,
+                                    "plays": [],
+                                    "stats": [{"name": "totalGoals", "value": 0.0}],
+                                },
+                                {
+                                    "athlete": {"id": "101", "displayName": "Bukayo Saka"},
+                                    "starter": True,
+                                    "subbedIn": False,
+                                    "subbedOut": True,
+                                    "plays": [{"clock": {"displayValue": "75'"}, "substitution": True}],
+                                    "stats": [{"name": "totalGoals", "value": 1.0}],
+                                },
+                            ],
+                        }
+                    ],
+                    "keyEvents": [],
+                },
+            )
+        if "tmapi-alpha.transfermarkt.technology/club/11/squad" in url:
+            return httpx.Response(
+                200,
+                json={
+                    "success": True,
+                    "data": {
+                        "playerIds": ["433177"],
+                        "squad": [{"playerId": "433177", "shirtNumber": 7}],
+                    },
+                },
+            )
+        if "tmapi-alpha.transfermarkt.technology/players" in url:
+            return httpx.Response(
+                200,
+                json={
+                    "success": True,
+                    "data": [
+                        {
+                            "id": "433177",
+                            "name": "Bukayo Saka",
+                            "lifeDates": {"age": 25},
+                            "attributes": {
+                                "height": 1.78,
+                                "preferredFoot": {"name": "left"},
+                                "position": {"shortName": "RW"},
+                                "firstSidePosition": {"shortName": "LW"},
+                                "contractUntil": "2032-06-30",
+                                "lastContractRenewal": {"year": 2026, "month": 2, "day": 19},
+                            },
+                            "marketValueDetails": {
+                                "current": {"value": 100000000},
+                                "previous": {"value": 110000000},
+                                "highest": {"value": 150000000},
+                                "delta": {"percentage": "-9,09 %"},
+                            },
+                            "relativeUrl": "/bukayo-saka/profil/spieler/433177",
+                            "portraitUrl": "https://img.a.transfermarkt.technology/portrait/big/433177.jpg",
+                        }
+                    ],
+                },
+            )
+        return httpx.Response(404)
+
+    mock_client = httpx.Client(transport=httpx.MockTransport(mock_handler))
+    merged, new_espn, proposals, signals, meta = collect_player_metrics_bundle(
+        squad=baseline.squad,
+        now=now,
+        client=mock_client,
+    )
+    assert meta.fpl_ok and meta.espn_ok and meta.tm_ok
+    assert len(new_espn) == 2
+
+    by_name = {m.name: m for m in merged}
+    saka = by_name["Bukayo Saka"]
+    assert saka.pl_minutes == 596
+    assert saka.ucl_minutes == 75
+    assert saka.cup_minutes == 75
+    assert saka.total_minutes == 746
+    assert saka.tm_market_value_eur_m == 100.0
+    assert saka.tm_contract_expiry == "2032-06-30"
+    assert saka.availability_status == "i"
+    assert saka.computed_load_risk == "high"
+
+    # Contract discrepancy (baseline 2030-06-30 vs mocked TM 2032-06-30) should produce a reconciliation proposal
+    assert any(p["target_key"] == "Bukayo Saka" and "2032-06-30" in p["proposed_change"] for p in proposals)
+    assert len(signals) >= 1
+
+    # Persist to SQLite and verify graceful fallback when FPL returns 403 on next run
+    db = IntelDatabase(tmp_path / "players.db")
+    db.sync_baseline_and_hypotheses(baseline, load_hypotheses_seed())
+    db.upsert_player_metrics(merged)
+    db.save_espn_match_cache(new_espn)
+    db.save_player_stats_meta(meta)
+
+    fail_client = httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(403, text="blocked")))
+    merged_fb, _, _, _, meta_fb = collect_player_metrics_bundle(
+        squad=baseline.squad,
+        existing_metrics=db.get_player_metrics_map(),
+        cached_espn_matches=db.load_espn_match_cache(),
+        last_tm_sync_at=meta.last_tm_sync_at,
+        now=now + timedelta(days=1),
+        client=fail_client,
+    )
+    assert meta_fb.fpl_ok is False
+    saka_fb = next(m for m in merged_fb if m.name == "Bukayo Saka")
+    assert saka_fb.pl_minutes == 596
+    assert saka_fb.tm_market_value_eur_m == 100.0

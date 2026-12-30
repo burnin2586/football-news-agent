@@ -31,23 +31,29 @@ def build_public_snapshot(db: IntelDatabase, tz_name: str = "Asia/Shanghai") -> 
     management = db.get_management_baseline()
     fixture_snap = db.get_fixture_snapshot()
     squad = db.list_squad()
+    metrics_map = db.get_player_metrics_map()
+    player_stats_meta = db.get_player_stats_meta()
     signals_14d = db.list_signals(days=14, limit=120)
     signals_7d = db.list_signals(days=7, limit=80)
     dim_counts = db.count_signals_by_dimension(days=7)
     briefings = detect_coordinated_briefings(signals_7d)
-    alerts = evaluate_baseline_alerts(squad, financials, fixture_snap)
+    alerts = evaluate_baseline_alerts(squad, financials, fixture_snap, player_metrics=metrics_map)
     hypotheses = db.list_hypotheses(include_evidence=True)
     track_record = db.get_track_record_summary()
     reports = db.list_reports(limit=5)
 
-    squad_rows = [
-        {
+    squad_rows = []
+    for p in squad:
+        m = metrics_map.get(p.name)
+        row = {
             **p.model_dump(),
             "months_remaining": p.months_remaining(),
             "in_24m_gate": p.in_24m_decision_gate(),
+            "metrics": m.model_dump() if m else None,
         }
-        for p in squad
-    ]
+        if m and m.sources:
+            row["minute_load_risk"] = m.computed_load_risk
+        squad_rows.append(row)
 
     signal_rows = [
         {
@@ -58,6 +64,16 @@ def build_public_snapshot(db: IntelDatabase, tz_name: str = "Asia/Shanghai") -> 
         }
         for s in signals_14d
     ]
+
+    public_player_meta = (
+        {
+            **player_stats_meta.model_dump(),
+            "reconciliation_proposals_created": 0,
+            "warnings": [],
+        }
+        if player_stats_meta
+        else None
+    )
 
     return {
         "read_only": True,
@@ -72,6 +88,7 @@ def build_public_snapshot(db: IntelDatabase, tz_name: str = "Asia/Shanghai") -> 
             "financials": financials.model_dump() if financials else None,
             "management": management.model_dump() if management else None,
             "fixture_snapshot": fixture_snap.model_dump() if fixture_snap else None,
+            "player_stats_meta": public_player_meta,
             "briefings": [b.model_dump() for b in briefings],
             "hypotheses": [h.model_dump() for h in hypotheses],
             "track_record": track_record.model_dump(),
@@ -81,6 +98,7 @@ def build_public_snapshot(db: IntelDatabase, tz_name: str = "Asia/Shanghai") -> 
         "baseline": {
             "financials": financials.model_dump() if financials else None,
             "management": management.model_dump() if management else None,
+            "player_stats_meta": public_player_meta,
             "squad": squad_rows,
             "proposals": [],
         },

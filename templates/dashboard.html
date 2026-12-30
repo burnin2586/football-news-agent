@@ -438,19 +438,28 @@
     <!-- Panel 4: Financial & Squad Baseline -->
     <div id="panel-baseline" class="panel">
       <div id="proposalsBox" class="write-only"></div>
+      <div id="playerAnalyticsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px;margin-bottom:16px;"></div>
       <div id="rulesBox" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:16px;"></div>
       <div class="card" style="overflow-x:auto;">
-        <div style="font-weight:700;font-size:15px;margin-bottom:10px;" data-i18n="squadTableTitle">一线队合同周期、周薪、账面剩余摊销与负荷底表</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+          <div style="font-weight:700;font-size:15px;" data-i18n="squadTableTitle">一线队合同、四线出场、高阶产出与德转身价总表</div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="playerSyncMetaBadge" style="font-size:12px;color:var(--muted);"></span>
+            <button class="btn-light write-only" id="btnSyncPlayers" onclick="syncPlayersNow()" style="padding:5px 10px;font-size:12px;">刷新三源球员数据</button>
+          </div>
+        </div>
         <table>
           <thead>
             <tr>
               <th data-i18n="colPlayer">球员</th>
               <th data-i18n="colPos">位置 / 年龄</th>
               <th data-i18n="colExp">合同到期 (剩余月数)</th>
-              <th data-i18n="colWage">估算周薪</th>
+              <th data-i18n="colWage">估算周薪 / 德转身价</th>
               <th data-i18n="colBook">账面未摊销净值</th>
-              <th data-i18n="colLoad">负荷风险</th>
-              <th data-i18n="colNotes">战略备注</th>
+              <th data-i18n="colMinutes">四线出场 (英超/欧冠/杯)</th>
+              <th data-i18n="colOutput">本季产出 (G+A / xGI90 / 防90)</th>
+              <th data-i18n="colLoad">体能负荷与伤情</th>
+              <th data-i18n="colNotes">简要备注</th>
             </tr>
           </thead>
           <tbody id="squadTableBody"></tbody>
@@ -517,8 +526,8 @@
         dimAll: '全部五个维度',
         tierAll: '全部可信度等级',
         colDim: '维度', colTier: '等级', colTitle: '情报标题与提取实体', colSource: '信源', colTime: '时间',
-        squadTableTitle: '一线队合同周期、周薪、账面剩余摊销与负荷底表',
-        colPlayer: '球员', colPos: '位置 / 年龄', colExp: '合同到期 (剩余月数)', colWage: '估算周薪', colBook: '账面未摊销净值', colLoad: '负荷风险', colNotes: '战略备注'
+        squadTableTitle: '一线队合同、四线出场、高阶产出与德转身价总表',
+        colPlayer: '球员', colPos: '位置 / 年龄', colExp: '合同到期 (剩余月数)', colWage: '周薪 / 德转身价', colBook: '未摊完转会费', colMinutes: '四线出场 (英超/欧冠/杯)', colOutput: '本季产出 (G+A / xGI90 / 防90)', colLoad: '体能负荷与伤情', colNotes: '简要备注'
       },
       en: {
         appTitle: 'Arsenal 5D Strategic Intelligence & Action Prediction Workbench',
@@ -564,8 +573,8 @@
         dimAll: 'All 5 Dimensions',
         tierAll: 'All Tiers',
         colDim: 'Dimension', colTier: 'Tier', colTitle: 'Headline & Extracted Entities', colSource: 'Source', colTime: 'Time',
-        squadTableTitle: 'First-Team Contract, Wage, Book Value & Load Ledger',
-        colPlayer: 'Player', colPos: 'Pos / Age', colExp: 'Expiry (Months Left)', colWage: 'Est. Wage', colBook: 'Book Value', colLoad: 'Load Risk', colNotes: 'Strategic Notes'
+        squadTableTitle: 'First-Team Contract, Four-Comp Minutes, Impact & Market Value',
+        colPlayer: 'Player', colPos: 'Pos / Age', colExp: 'Expiry (Months Left)', colWage: 'Wage / TM Value', colBook: 'Book Value', colMinutes: '4-Comp Mins (PL/UCL/Cup)', colOutput: 'Output (G+A / xGI90 / Def90)', colLoad: 'Load & Injury', colNotes: 'Notes'
       }
     };
 
@@ -977,6 +986,24 @@
 
       const fin = data.financials;
       const mgmt = data.management;
+      const squadList = data.squad || [];
+      CACHE_SQUAD = squadList;
+      const pMeta = data.player_stats_meta;
+
+      const metaBadge = document.getElementById('playerSyncMetaBadge');
+      if (metaBadge) {
+        if (pMeta && pMeta.last_sync_at) {
+          const srcs = [pMeta.fpl_ok ? 'FPL' : null, pMeta.espn_ok ? 'ESPN' : null, pMeta.tm_ok ? 'Transfermarkt' : null].filter(Boolean).join(' + ');
+          metaBadge.textContent = CURRENT_LANG === 'en'
+            ? `Synced ${pMeta.matched_players} players (${srcs || 'cached'}) · ${pMeta.espn_cached_matches} matches`
+            : `已同步 ${pMeta.matched_players} 人（${srcs || '本地缓存'}）· 累计 ${pMeta.espn_cached_matches} 场四线赛事`;
+        } else {
+          metaBadge.textContent = CURRENT_LANG === 'en' ? 'Click sync to load live 3-source stats' : '点击右侧按钮拉取最新三源球员数据';
+        }
+      }
+
+      renderPlayerAnalyticsCharts(squadList);
+
       document.getElementById('rulesBox').innerHTML = `
         <div class="card">
           <div style="font-weight:700;margin-bottom:8px;">${CURRENT_LANG==='en'?'Financial & UEFA SCR Constraints':'财务与欧足联 SCR 核算约束'}</div>
@@ -990,23 +1017,174 @@
         </div>
       `;
 
-      document.getElementById('squadTableBody').innerHTML = (data.squad || []).map(p => `
+      document.getElementById('squadTableBody').innerHTML = squadList.map(p => {
+        const m = p.metrics || null;
+        const mvText = m && m.tm_market_value_eur_m
+          ? `€${m.tm_market_value_eur_m.toFixed(0)}M${m.tm_market_value_delta_pct ? ` (${m.tm_market_value_delta_pct > 0 ? '+' : ''}${m.tm_market_value_delta_pct.toFixed(0)}%)` : ''}`
+          : '-';
+        const minHtml = m && m.total_minutes > 0
+          ? `<strong>${m.total_minutes}'</strong><div style="font-size:11px;color:var(--muted);">PL ${m.pl_minutes} · UCL ${m.ucl_minutes} · Cup ${m.cup_minutes}</div>`
+          : `<span style="color:var(--muted);">-</span>`;
+        const outHtml = m && (m.pl_minutes > 0 || m.all_comp_goals > 0)
+          ? `<div><strong>${m.all_comp_goals}G ${m.all_comp_assists}A</strong></div><div style="font-size:11px;color:var(--muted);">${CURRENT_LANG==='en'?'xGI/90':'预期造球/90'} ${Number(m.xgi_per_90 || 0).toFixed(2)} · ${CURRENT_LANG==='en'?'Def/90':'防守/90'} ${Number(m.defensive_contrib_per_90 || 0).toFixed(1)}</div>`
+          : `<span style="color:var(--muted);">-</span>`;
+        const injHtml = m && m.injury_news && m.availability_status !== 'a'
+          ? `<div style="font-size:11px;color:#B91C1C;margin-top:3px;">${escapeHtml(m.injury_news)}</div>`
+          : '';
+        const loadScoreTxt = m && m.sources && m.sources.length ? ` · ${m.load_score}/100` : '';
+        const loadPill = p.minute_load_risk === 'high'
+          ? `<span class="pill pill-red">${CURRENT_LANG==='en'?'High':'高负荷'}${loadScoreTxt}</span>`
+          : (p.minute_load_risk === 'medium'
+            ? `<span class="pill pill-amber">${CURRENT_LANG==='en'?'Medium':'中等'}${loadScoreTxt}</span>`
+            : `<span class="pill pill-gray">${CURRENT_LANG==='en'?'Low':'较低'}${loadScoreTxt}</span>`);
+        return `
         <tr>
           <td>
             <strong>${escapeHtml(p.name)}</strong>
-            ${p.is_academy_pure_profit ? `<span class="pill pill-green" style="margin-left:4px;">${CURRENT_LANG==='en'?'Pure Profit':'青训纯利润'}</span>` : ''}
+            ${m && m.shirt_number ? `<span style="color:var(--muted);font-size:11px;margin-left:4px;">#${m.shirt_number}</span>` : ''}
+            ${p.is_academy_pure_profit ? `<span class="pill pill-green" style="margin-left:4px;">${CURRENT_LANG==='en'?'Academy':'青训'}</span>` : ''}
           </td>
-          <td>${escapeHtml(p.position)} · ${p.age}</td>
+          <td>${escapeHtml(p.position)} · ${m && m.age ? m.age : p.age}</td>
           <td>
             ${escapeHtml(p.contract_expiry)}
             ${p.in_24m_gate ? `<span class="pill pill-red" style="margin-left:4px;">${p.months_remaining}m</span>` : `<span style="color:var(--muted);">(${p.months_remaining}m)</span>`}
           </td>
-          <td>£${(p.est_weekly_wage_gbp/1000).toFixed(0)}k/wk</td>
+          <td>
+            <div><strong>£${(p.est_weekly_wage_gbp/1000).toFixed(0)}k/wk</strong></div>
+            <div style="font-size:11px;color:var(--muted);">${mvText}</div>
+          </td>
           <td>£${p.est_book_value_gbp_m.toFixed(1)}m</td>
-          <td>${p.minute_load_risk === 'high' ? `<span class="pill pill-red">${CURRENT_LANG==='en'?'High (Injury Risk)':'高风险（易累伤）'}</span>` : (p.minute_load_risk === 'medium' ? `<span class="pill pill-amber">${CURRENT_LANG==='en'?'Medium':'中等'}</span>` : `<span class="pill pill-gray">${CURRENT_LANG==='en'?'Low':'较低'}</span>`)}</td>
+          <td>${minHtml}</td>
+          <td>${outHtml}</td>
+          <td>${loadPill}${injHtml}</td>
           <td style="color:#4B5563;font-size:12.5px;">${escapeHtml(p.notes)}</td>
-        </tr>
-      `).join('');
+        </tr>`;
+      }).join('');
+    }
+
+    let SCATTER_MODE = 'xgi';
+    function setScatterMode(mode) {
+      SCATTER_MODE = mode;
+      renderPlayerAnalyticsCharts(CACHE_SQUAD);
+    }
+
+    function renderPlayerAnalyticsCharts(squadList) {
+      const container = document.getElementById('playerAnalyticsGrid');
+      if (!container) return;
+      const withMetrics = (squadList || []).filter(p => p.metrics && p.metrics.total_minutes > 0);
+      if (!withMetrics.length) {
+        container.innerHTML = '';
+        return;
+      }
+
+      // Chart 1: Top 12 Four-Competition Stacked Minutes
+      const topMin = [...withMetrics].sort((a, b) => b.metrics.total_minutes - a.metrics.total_minutes).slice(0, 12);
+      const maxMin = Math.max(1, topMin[0].metrics.total_minutes);
+      const workloadRows = topMin.map(p => {
+        const m = p.metrics;
+        const plPct = (m.pl_minutes / maxMin) * 100;
+        const uclPct = (m.ucl_minutes / maxMin) * 100;
+        const cupPct = (m.cup_minutes / maxMin) * 100;
+        const injDot = (m.availability_status === 'i' || m.availability_status === 'd') ? ' 🩹' : '';
+        return `
+          <div style="display:grid;grid-template-columns:126px 1fr 56px;align-items:center;gap:8px;font-size:12px;margin-bottom:7px;">
+            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}${injDot}</span>
+            <div style="height:11px;background:#F3F4F6;border-radius:999px;overflow:hidden;display:flex;">
+              <div style="width:${plPct.toFixed(1)}%;background:#DC2626;" title="PL ${m.pl_minutes}'"></div>
+              <div style="width:${uclPct.toFixed(1)}%;background:#2563EB;" title="UCL ${m.ucl_minutes}'"></div>
+              <div style="width:${cupPct.toFixed(1)}%;background:#D97706;" title="Cups ${m.cup_minutes}'"></div>
+            </div>
+            <strong style="text-align:right;font-variant-numeric:tabular-nums;">${m.total_minutes}'</strong>
+          </div>`;
+      }).join('');
+
+      // Chart 2: Wage vs Per-90 Impact SVG Scatter (min 180 PL mins)
+      const eligible = withMetrics.filter(p => p.metrics.pl_minutes >= 180 && !/\bGK\b/i.test(p.position || ''));
+      const W = 440, H = 250, padL = 42, padR = 24, padT = 18, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const maxWageK = Math.max(300, ...eligible.map(p => p.est_weekly_wage_gbp / 1000)) * 1.1;
+      const yVal = p => SCATTER_MODE === 'xgi' ? Number(p.metrics.xgi_per_90 || 0) : Number(p.metrics.defensive_contrib_per_90 || 0);
+      const maxY = Math.max(SCATTER_MODE === 'xgi' ? 0.9 : 11.0, ...eligible.map(yVal)) * 1.1;
+
+      const dots = eligible.map(p => {
+        const m = p.metrics;
+        const x = padL + ((p.est_weekly_wage_gbp / 1000) / maxWageK) * plotW;
+        const y = padT + plotH - (yVal(p) / maxY) * plotH;
+        const r = m.tm_market_value_eur_m ? Math.max(4.5, Math.min(9.5, 3.5 + m.tm_market_value_eur_m / 20)) : 5.5;
+        const fill = p.is_academy_pure_profit ? '#059669' : (p.in_24m_gate ? '#DC2626' : '#2563EB');
+        const short = p.name.split(' ').pop();
+        const flipLeft = x > padL + plotW * 0.76;
+        const labelX = flipLeft ? (x - r - 4) : (x + r + 3);
+        const anchor = flipLeft ? 'end' : 'start';
+        const tip = `${p.name} | £${Math.round(p.est_weekly_wage_gbp/1000)}k/wk | ${m.tm_market_value_eur_m ? '€'+m.tm_market_value_eur_m+'M' : '-'} | ${m.total_minutes}' | xGI/90: ${Number(m.xgi_per_90 || 0).toFixed(2)} | Def/90: ${Number(m.defensive_contrib_per_90 || 0).toFixed(1)}`;
+        return `
+          <g>
+            <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" fill-opacity="0.78" stroke="#FFFFFF" stroke-width="1.2">
+              <title>${escapeHtml(tip)}</title>
+            </circle>
+            <text x="${labelX.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="${anchor}" font-size="9.5" fill="#374151">${escapeHtml(short)}</text>
+          </g>`;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="card">
+          <div style="font-weight:700;font-size:14.5px;margin-bottom:3px;">${CURRENT_LANG==='en'?'Four-Competition Workload (Top 12)':'四线真实出场负荷 Top 12（分钟）'}</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">${CURRENT_LANG==='en'?'PL (FPL) + UCL & Domestic Cups (ESPN) · 🩹 marks injury/doubt':'汇总英超（FPL）+ 欧冠与国内杯赛（ESPN）实时分钟 · 🩹 标记伤停或出战存疑'}</div>
+          ${workloadRows}
+          <div style="display:flex;gap:12px;font-size:11.5px;color:var(--muted);margin-top:8px;">
+            <span><span style="color:#DC2626;">●</span> ${CURRENT_LANG==='en'?'Premier League':'英超'}</span>
+            <span><span style="color:#2563EB;">●</span> ${CURRENT_LANG==='en'?'Champions League':'欧冠'}</span>
+            <span><span style="color:#D97706;">●</span> ${CURRENT_LANG==='en'?'Domestic Cups':'国内杯赛'}</span>
+          </div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;">
+            <div style="font-weight:700;font-size:14.5px;">${CURRENT_LANG==='en'?'Wage vs Per-90 Output Matrix':'周薪与每 90 分钟产出性价比图'}</div>
+            <div style="display:flex;gap:4px;">
+              <button class="${SCATTER_MODE==='xgi'?'btn-primary':'btn-light'}" style="padding:3px 8px;font-size:11px;" onclick="setScatterMode('xgi')">${CURRENT_LANG==='en'?'Attack (xGI/90)':'进攻 xGI/90'}</button>
+              <button class="${SCATTER_MODE==='def'?'btn-primary':'btn-light'}" style="padding:3px 8px;font-size:11px;" onclick="setScatterMode('def')">${CURRENT_LANG==='en'?'Defense (Def/90)':'防守 Def/90'}</button>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">${CURRENT_LANG==='en'?'Outfield players ≥180 PL mins · Dot size = Transfermarkt value':'仅含英超满 180 分钟非门将球员 · 圆点越大表示德转身价越高'}</div>
+          <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
+            <line x1="${padL}" y1="${padT+plotH}" x2="${W-padR}" y2="${padT+plotH}" stroke="#D1D5DB" />
+            <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT+plotH}" stroke="#D1D5DB" />
+            <line x1="${padL}" y1="${padT+plotH/2}" x2="${W-padR}" y2="${padT+plotH/2}" stroke="#E5E7EB" stroke-dasharray="3,3" />
+            <line x1="${padL+plotW/2}" y1="${padT}" x2="${padL+plotW/2}" y2="${padT+plotH}" stroke="#E5E7EB" stroke-dasharray="3,3" />
+            <text x="${padL}" y="${H-8}" font-size="10" fill="#6B7280">£0k</text>
+            <text x="${padL+plotW/2-16}" y="${H-8}" font-size="10" fill="#6B7280">£${Math.round(maxWageK/2)}k</text>
+            <text x="${W-padR-34}" y="${H-8}" font-size="10" fill="#6B7280">£${Math.round(maxWageK)}k/wk</text>
+            <text x="4" y="${padT+10}" font-size="10" fill="#6B7280">${maxY.toFixed(1)}</text>
+            <text x="4" y="${padT+plotH}" font-size="10" fill="#6B7280">0</text>
+            ${dots}
+          </svg>
+          <div style="display:flex;gap:12px;font-size:11.5px;color:var(--muted);margin-top:4px;">
+            <span><span style="color:#DC2626;">●</span> ${CURRENT_LANG==='en'?'Contract ≤2y':'两年内到期'}</span>
+            <span><span style="color:#059669;">●</span> ${CURRENT_LANG==='en'?'Academy':'青训'}</span>
+            <span><span style="color:#2563EB;">●</span> ${CURRENT_LANG==='en'?'Long-term':'长约'}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    async function syncPlayersNow() {
+      const btn = document.getElementById('btnSyncPlayers');
+      if (btn) btn.disabled = true;
+      showToast('正在从 FPL + ESPN + Transfermarkt 同步三源球员数据...');
+      try {
+        const res = await fetch('/api/players/sync?force_tm=true', { method: 'POST' });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const d = await res.json();
+        showToast(`同步完成：匹配 ${d.matched_players} 人，缓存 ${d.espn_cached_matches} 场四线比赛，新增 ${d.reconciliation_proposals_created} 条对账提案`);
+        await loadOverview();
+        await loadBaseline();
+      } catch (e) {
+        showToast('三源球员同步失败: ' + e);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     async function submitManualSignal() {

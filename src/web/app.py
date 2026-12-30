@@ -13,7 +13,7 @@ from src.delivery.static_exporter import DEFAULT_DIST_DIR, export_static_site
 from src.engine.briefing_detector import detect_coordinated_briefings, evaluate_baseline_alerts
 from src.engine.financial_simulator import simulate_scr_scenario
 from src.engine.inference import run_hypothesis_inference
-from src.main import ensure_initialized_db, run_generate_report, run_ingest_and_infer
+from src.main import ensure_initialized_db, run_generate_report, run_ingest_and_infer, run_sync_players
 from src.models import (
     DIMENSION_LABELS_EN,
     DIMENSION_LABELS_ZH,
@@ -81,10 +81,12 @@ def create_app(db_path: Path | str | None = None, dist_dir: Path | None = None) 
         management = db.get_management_baseline()
         fixture_snap = db.get_fixture_snapshot()
         squad = db.list_squad()
+        player_metrics = db.get_player_metrics_map()
+        player_stats_meta = db.get_player_stats_meta()
         signals_7d = db.list_signals(days=7, limit=80)
         dim_counts = db.count_signals_by_dimension(days=7)
         briefings = detect_coordinated_briefings(signals_7d)
-        alerts = evaluate_baseline_alerts(squad, financials, fixture_snap)
+        alerts = evaluate_baseline_alerts(squad, financials, fixture_snap, player_metrics=player_metrics)
         hypotheses = db.list_hypotheses(include_evidence=True)
         pending_proposals = db.list_baseline_proposals(status="pending")
         track_record = db.get_track_record_summary()
@@ -98,6 +100,7 @@ def create_app(db_path: Path | str | None = None, dist_dir: Path | None = None) 
             "financials": financials.model_dump() if financials else None,
             "management": management.model_dump() if management else None,
             "fixture_snapshot": fixture_snap.model_dump() if fixture_snap else None,
+            "player_stats_meta": player_stats_meta.model_dump() if player_stats_meta else None,
             "briefings": [b.model_dump() for b in briefings],
             "hypotheses": [h.model_dump() for h in hypotheses],
             "track_record": track_record.model_dump(),
@@ -199,21 +202,42 @@ def create_app(db_path: Path | str | None = None, dist_dir: Path | None = None) 
         financials = db.get_financial_baseline()
         management = db.get_management_baseline()
         squad = db.list_squad()
+        metrics_map = db.get_player_metrics_map()
+        player_stats_meta = db.get_player_stats_meta()
         proposals = db.list_baseline_proposals(status="pending")
-        squad_rows = [
-            {
+        squad_rows = []
+        for p in squad:
+            m = metrics_map.get(p.name)
+            row = {
                 **p.model_dump(),
                 "months_remaining": p.months_remaining(),
                 "in_24m_gate": p.in_24m_decision_gate(),
+                "metrics": m.model_dump() if m else None,
             }
-            for p in squad
-        ]
+            if m and m.sources:
+                row["minute_load_risk"] = m.computed_load_risk
+            squad_rows.append(row)
         return {
             "financials": financials.model_dump() if financials else None,
             "management": management.model_dump() if management else None,
+            "player_stats_meta": player_stats_meta.model_dump() if player_stats_meta else None,
             "squad": squad_rows,
             "proposals": [pr.model_dump() for pr in proposals],
         }
+
+    @app.get("/api/players")
+    def get_players() -> dict:
+        meta = db.get_player_stats_meta()
+        players = db.list_player_metrics()
+        return {
+            "meta": meta.model_dump() if meta else None,
+            "players": [p.model_dump() for p in players],
+        }
+
+    @app.post("/api/players/sync")
+    def trigger_players_sync(force_tm: bool = Query(default=False)) -> dict:
+        summary, _ = run_sync_players(db=db, force_tm_refresh=force_tm)
+        return summary
 
     @app.post("/api/proposals/{proposal_id}/decide")
     def decide_proposal(proposal_id: int, req: ProposalDecisionRequest) -> dict:
